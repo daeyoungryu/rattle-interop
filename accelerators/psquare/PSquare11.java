@@ -5,4 +5,6 @@ public final class PSquare11 {
     private PSquare11() {}
     /** Fresh stream with v1.1 semantics. Returns NaN for fewer than three observations. */
     public static native double estimate(double[] values, double percentile);
+    /** Use the initialization convention at revision 8424770. */
+    public static native double estimateOnce(double[] values, double percentile);
 }

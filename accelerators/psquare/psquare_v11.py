@@ -11,9 +11,10 @@ _BUILD = Path(__file__).resolve().parent / "build"
 _LIMIT = 1_000_000
 
 
-@functools.lru_cache(maxsize=1)
-def _native():
-    fn = ctypes.CDLL(str(_BUILD / "libpsquare11.so")).rattle_psquare_v11
+@functools.lru_cache(maxsize=2)
+def _native(once):
+    lib = ctypes.CDLL(str(_BUILD / "libpsquare11.so"))
+    fn = lib.rattle_psquare_once if once else lib.rattle_psquare_v11
     ptr = ctypes.POINTER(ctypes.c_double)
     fn.argtypes = [ptr, ctypes.c_size_t, ctypes.c_double, ptr]
     fn.restype = ctypes.c_int
@@ -22,6 +23,15 @@ def _native():
 
 def estimate(values, percentile=50, *, backend="rattle"):
     """Return the final scalar for a fresh stream. No state is retained."""
+    return _estimate(values, percentile, backend, False)
+
+
+def estimate_once(values, percentile=50, *, backend="rattle"):
+    """Use rfrenoy/psquare revision 8424770. Updates start at sample six."""
+    return _estimate(values, percentile, backend, True)
+
+
+def _estimate(values, percentile, backend, once):
     if backend not in ("rattle", "rust", "native"):
         raise ValueError("choose rattle, rust or native")
     if type(values) not in (list, tuple):
@@ -41,13 +51,16 @@ def estimate(values, percentile=50, *, backend="rattle"):
     if backend == "native":
         arg = (ctypes.c_double * len(data)).from_buffer(data)
         result = ctypes.c_double()
-        rc = _native()(arg, len(data), percentile, ctypes.byref(result))
+        rc = _native(once)(arg, len(data), percentile, ctypes.byref(result))
         if rc:
             raise ValueError("value outside the accepted range")
         return result.value
     if sys.byteorder == "big":
         data.byteswap()
-    run = subprocess.run([str(_BUILD / backend)],
+    cmd = [str(_BUILD / backend)]
+    if once:
+        cmd.append("--init-once")
+    run = subprocess.run(cmd,
                          input=struct.pack("<d", percentile) + data.tobytes(),
                          capture_output=True, timeout=60)
     if run.returncode == 2:

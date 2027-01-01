@@ -46,6 +46,15 @@ mod checked {
 // Accept finite observations with abs(x) <= 1e100. The range leaves headroom
 // for parabolic interpolation under the length bound.
 pub fn estimate_v11(values: &[f64], percentile: f64) -> Option<f64> {
+    estimate_stream(values, percentile, true)
+}
+
+// Commit 8424770 of rfrenoy/psquare starts updates at observation six.
+pub fn estimate_once(values: &[f64], percentile: f64) -> Option<f64> {
+    estimate_stream(values, percentile, false)
+}
+
+fn estimate_stream(values: &[f64], percentile: f64, replay_fifth: bool) -> Option<f64> {
     if values.len() > 1000000 || !(0.0..=100.0).contains(&percentile) ||
        values.iter().any(|x| !x.is_finite() || x.abs() > 1e100) {
         return None;
@@ -58,7 +67,8 @@ pub fn estimate_v11(values: &[f64], percentile: f64) -> Option<f64> {
     let mut rank = [1u32, 2, 3, 4, 5];
     let mut target = [1.0, 1.0 + 2.0*p, 1.0 + 4.0*p, 3.0 + 2.0*p, 5.0];
     let step = [0.0, 0.5*p, p, 0.5*(p+1.0), 1.0];
-    for &value in &values[4..] {
+    let start = if replay_fifth { 4 } else { 5 };
+    for &value in &values[start..] {
         // The new observation belongs to the interval on the right at ties.
         let first = if value < heights[1] { 1 } else if value < heights[2] { 2 }
                     else if value < heights[3] { 3 } else { 4 };
@@ -94,6 +104,12 @@ pub fn estimate_v11(values: &[f64], percentile: f64) -> Option<f64> {
 
 // Percentile followed by a stream of binary64 samples, all little-endian.
 fn main() {
+    let mut args = std::env::args_os().skip(1);
+    let once = match args.next() {
+        None => false,
+        Some(arg) if arg == "--init-once" && args.next().is_none() => true,
+        _ => std::process::exit(2),
+    };
     let mut bytes = Vec::new();
     if io::stdin().take(8000009).read_to_end(&mut bytes).is_err() ||
        bytes.is_empty() || bytes.len() > 8000008 || bytes.len() % 8 != 0 {
@@ -104,7 +120,9 @@ fn main() {
         a.copy_from_slice(chunk);
         f64::from_le_bytes(a)
     }).collect();
-    match estimate_v11(&xs[1..], xs[0]) {
+    let result = if once { estimate_once(&xs[1..], xs[0]) }
+                 else { estimate_v11(&xs[1..], xs[0]) };
+    match result {
         Some(v) => if io::stdout().write_all(&v.to_le_bytes()).is_err() { std::process::exit(1); },
         None => std::process::exit(2),
     }

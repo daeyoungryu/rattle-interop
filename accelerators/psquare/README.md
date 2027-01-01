@@ -1,7 +1,7 @@
 # Fresh-stream percentile estimates
 
 This checkout-only extension computes the final estimate of one fresh stream.
-It preserves the update convention of [psquare 1.1](https://pypi.org/project/psquare/1.1/).
+By default it preserves the update convention of [psquare 1.1](https://pypi.org/project/psquare/1.1/).
 In that version the fifth observation participates in initialization and then
 the first update. This convention affects the result. For fewer than three
 samples the result is NaN. With three or four samples it is the third value in
@@ -37,6 +37,24 @@ numbers, converts them to binary64 and rejects booleans. Signed zeros are
 treated as equal. It builds a fresh estimate for each call. Persistence,
 partial-state updates and arbitrary numeric objects are outside the API.
 
+## Choose the upstream revision explicitly
+
+The [source revision 8424770](https://github.com/rfrenoy/psquare/tree/84247701a60259866af9e95b5ea38b3bcbae7c38)
+and the PyPI release both declare version 1.1. The revision starts updates
+at observation six. Select it explicitly. No version is inferred at runtime.
+Both options share the same input contract and local proof scope.
+
+| Caller | PyPI 1.1 | Revision 8424770 |
+|---|---|---|
+| Python module psquare_v11 | `estimate` | `estimate_once` |
+| Rust | `estimate_v11` | `estimate_once` |
+| C and C++ | `rattle_psquare_v11` | `rattle_psquare_once` |
+| Java PSquare11 | `estimate` | `estimateOnce` |
+| Worker | no flag | `--init-once` |
+
+For the eleven values above at p50, the revision returns 8.577835648148149.
+This difference is expected. Verify the caller's original convention first.
+
 ## Native callers
 
 Use make native for the [Rust](smoke.rs), [C and C++](smoke.c) examples.
@@ -55,12 +73,14 @@ the estimator as a whole, input conversion, memory ownership and bindings are
 outside those proofs. The native Rust library uses the same arithmetic with
 annotations removed. It does not inherit a whole-program proof.
 
-On one shared Linux x86-64 host, the 32,768-sample tests covered deterministic
-random values at p95, repeated values at p50 and ascending integers at p99.
-Each of 16 calls per implementation included the caller conversion and the
-selected process or library. Across all four-sample blocks the Rattle worker
-achieved at least 3.76x and saved over 14 ms compared with the faster of the
-upstream loop and a list-based Python specialization. In-process Rust had
+On one shared Linux x86-64 host, both conventions were tested against
+their respective upstream revisions. The 32,768-sample tests covered
+deterministic random values at p95, repeated values at p50 and ascending
+integers at p99. Each of 16 calls per implementation included caller
+conversion and the selected process or library. Across all four-sample
+blocks the Rattle worker achieved at least 4.05x and saved over 14 ms
+compared with the faster of the upstream loop and a list-based Python
+specialization. In-process Rust had
 lower median latency. For 8 inputs, starting a new process lost to local Python.
 Do not infer a cross-over point for other inputs or machines.
 [Measure the caller](../../docs/ROUTING.md) before selecting an engine.

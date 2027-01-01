@@ -5,5 +5,7 @@ fn main() {
     assert!(estimate_v11(&[], 0.).unwrap().is_nan());
     assert_eq!(estimate_v11(&[f64::NAN], 50.), None);
     assert_eq!(estimate_v11(&x, 101.), None);
+    assert_eq!(psquare11::estimate_once(&x, 50.), Some(8.577835648148149));
+    assert_eq!(psquare11::estimate_once(&[f64::INFINITY], 50.), None);
     println!("Rust passed");
 }

@@ -11,6 +11,8 @@ extern "C" {
  * may be NULL. Status 0 means success, 1 means invalid values and 2 means
  * invalid buffer framing. On failure out is unchanged. */
 int32_t rattle_psquare_v11(const double *data, size_t n, double percentile, double *out);
+/* Same contract, with updates starting at sample six (revision 8424770). */
+int32_t rattle_psquare_once(const double *data, size_t n, double percentile, double *out);
 #ifdef __cplusplus
 }
 #endif

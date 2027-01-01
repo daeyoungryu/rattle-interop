@@ -5,7 +5,7 @@ import random
 import struct
 import subprocess
 import unittest
-from psquare_v11 import estimate
+from psquare_v11 import estimate, estimate_once
 
 ENGINES = ("rust", "rattle", "native")
 
@@ -22,6 +22,22 @@ class Estimates(unittest.TestCase):
                 self.assertEqual(estimate(xs,p,backend=engine), answer)
             for xs in ([], [1], [2.,4.]):
                 self.assertTrue(math.isnan(estimate(xs,50,backend=engine)))
+
+    def test_once(self):
+        for engine in ENGINES:
+            def call(xs, p=50):
+                return estimate_once(xs, p, backend=engine)
+            self.assertEqual(call([2,9,3,7,6,7,8,9,11,10,14]), 8.577835648148149)
+            self.assertEqual(call(list(range(1,31))), 15.)
+            self.assertEqual(call([100,2,3,4,1],10), 3.)
+            self.assertTrue(math.isnan(call([])))
+            with self.assertRaises(ValueError):
+                call([math.inf])
+        for args in (["--unknown"], ["--init-once", "--init-once"]):
+            for engine in ("rust", "rattle"):
+                p = subprocess.run([str(Path(__file__).parent/"build"/engine), *args],
+                                   input=struct.pack("<d",50), capture_output=True, timeout=15)
+                self.assertEqual((p.returncode, p.stdout), (2,b""))
 
     def test_parity(self):
         rng = random.Random(231)

@@ -1,0 +1,24 @@
+[package]
+name = "rattle-lttb-interop"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+name = "rattle_lttb"
+path = "lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+
+[features]
+rattle-worker = []
+
+[dependencies]
+serde_json = {version="=1.0.145", features=["float_roundtrip"]}
+jni-sys = "=0.3.0"
+
+[profile.release]
+overflow-checks = true
+panic = "unwind"
+strip = "debuginfo"

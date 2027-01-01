@@ -2,6 +2,21 @@
 #![dialect(Rust)]
 use std::io::{self, Read, Write};
 
+mod checked {
+    #![dialect(Rattle)]
+
+    // Only positive posting frequencies bounded by the document length are valid.
+    #[total]
+    pub fn valid_frequency(count: u32, length: u32) -> bool
+        ensures { count ≡ 0 → result ≡ false }
+        ensures { 0 < count → count ≤ length → result ≡ true }
+        ensures { length < count → result ≡ false }
+    {
+        if count == 0 { false } else { count <= length }
+    }
+}
+
+
 // Little-endian u32 stream. Each record starts with mode and two word
 // counts. Buffer output so a bad record cannot return a partial batch.
 fn evaluate(data: &[u32], out: &mut Vec<u8>) -> bool {
@@ -71,7 +86,7 @@ mod search {
                 if count > n || 2*count > rows.len() - at { return false; }
                 for pair in rows[at..at+2*count].chunks_exact(2) {
                     let doc = pair[0] as usize;
-                    if doc >= n || pair[1] == 0 || pair[1] > lengths[doc] { return false; }
+                    if doc >= n || !crate::checked::valid_frequency(pair[1], lengths[doc]) { return false; }
                     let tf = pair[1] as f64;
                     score[doc] += idf * (tf * 2.5 / (tf + norm[doc]));
                 }

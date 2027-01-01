@@ -2,6 +2,21 @@
 #![dialect(Rust)]
 use std::io::{self, Read, Write};
 
+mod checked {
+    #![dialect(Rattle)]
+
+    // Orient each undirected edge toward its larger endpoint. Drop self-loops.
+    #[total]
+    pub fn direction(u: u32, v: u32) -> u32
+        ensures { u ≡ v → result ≡ 0 }
+        ensures { u < v → result ≡ 1 }
+        ensures { v < u → result ≡ 2 }
+    {
+        if u < v { 1 } else if v < u { 2 } else { 0 }
+    }
+}
+
+
 fn emit(out: &mut Vec<u8>, word: u32) {
     out.extend_from_slice(&word.to_le_bytes());
 }
@@ -55,8 +70,11 @@ mod graph {
             let u = pair[0] as usize;
             let v = pair[1] as usize;
             if u >= n || v >= n { return false; }
-            if u < v { next[u].push(v); }
-            if v < u { next[v].push(u); }
+            match crate::checked::direction(pair[0], pair[1]) {
+                1 => next[u].push(v),
+                2 => next[v].push(u),
+                _ => {}
+            }
         }
         for row in &mut next {
             row.sort_unstable();

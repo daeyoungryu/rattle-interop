@@ -2,6 +2,46 @@
 #![dialect(Rust)]
 use std::io::{self, Read, Write};
 
+mod checked {
+    #![dialect(Rattle)]
+
+    // Inputs are the year remainders. Computing them belongs to the caller.
+    #[total]
+    pub fn february(r4: u32, r100: u32, r400: u32) -> u32
+        ensures { 0 < r4 → result ≡ 28 }
+        ensures { r4 ≡ 0 → 0 < r100 → result ≡ 29 }
+        ensures { r4 ≡ 0 → r100 ≡ 0 → 0 < r400 → result ≡ 28 }
+        ensures { r4 ≡ 0 → r100 ≡ 0 → r400 ≡ 0 → result ≡ 29 }
+    {
+        if r4 > 0 { 28 } else if r100 > 0 { 29 }
+        else if r400 > 0 { 28 } else { 29 }
+    }
+
+    #[total]
+    pub fn month_end(month: u32, feb: u32) -> u32
+        ensures { month ≡ 1 → result ≡ 31 }
+        ensures { month ≡ 2 → result ≡ feb }
+        ensures { month ≡ 3 → result ≡ 31 }
+        ensures { month ≡ 4 → result ≡ 30 }
+        ensures { month ≡ 5 → result ≡ 31 }
+        ensures { month ≡ 6 → result ≡ 30 }
+        ensures { month ≡ 7 → result ≡ 31 }
+        ensures { month ≡ 8 → result ≡ 31 }
+        ensures { month ≡ 9 → result ≡ 30 }
+        ensures { month ≡ 10 → result ≡ 31 }
+        ensures { month ≡ 11 → result ≡ 30 }
+        ensures { month ≡ 12 → result ≡ 31 }
+        ensures { month ≡ 0 → result ≡ 0 }
+        ensures { 12 < month → result ≡ 0 }
+    {
+        if month == 0 { 0 } else if month > 12 { 0 }
+        else if month == 2 { feb } else if month == 4 { 30 }
+        else if month == 6 { 30 } else if month == 9 { 30 }
+        else if month == 11 { 30 } else { 31 }
+    }
+}
+
+
 // Little-endian u32 stream. Each record starts with mode and two word
 // counts. Buffer output so a bad record cannot return a partial batch.
 fn evaluate(data: &[u32], out: &mut Vec<u8>) -> bool {
@@ -70,10 +110,8 @@ mod calendar {
                     let month = digit(field[5])*10 + digit(field[6]);
                     let day = digit(field[8])*10 + digit(field[9]);
                     if year == 0 || month == 0 || month > 12 || day == 0 { return false; }
-                    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-                    let end = if month == 2 {
-                        if leap { 29 } else { 28 }
-                    } else if month == 4 || month == 6 || month == 9 || month == 11 { 30 } else { 31 };
+                    let feb = crate::checked::february(year % 4, year % 100, year % 400);
+                    let end = crate::checked::month_end(month, feb);
                     if day > end { return false; }
                     out.extend_from_slice(&(year as u16).to_le_bytes());
                     out.push(month as u8);

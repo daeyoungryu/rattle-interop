@@ -1,0 +1,455 @@
+{
+  "a1": {
+    "commit": "0680044febfa35788b8cb0478255cae5ad5a1f4c",
+    "version": "0.1.0",
+    "summary": "Convert Excel A1 cell references and row-column pairs in batches",
+    "methods": [
+      "coordinates_to_tuples",
+      "cells_to_addresses"
+    ],
+    "dependencies": [],
+    "source_sha256": "c97cc2982a1a4c7f61914e351e62df8dcc63f82efb6a3c00a7eb837428739b3d",
+    "adapter_sha256": "f0b1938199bc231990e71101b739ab917d0d6a0a9721e511c9713332dbbfd5bb",
+    "local_ensures": 0
+  },
+  "bm25": {
+    "commit": "3c3b7dbdd2bba9e95dfc90d39cb3aa4e920e2312",
+    "version": "0.1.0",
+    "summary": "Score multiple BM25Okapi queries over a fixed corpus",
+    "methods": [
+      "scores"
+    ],
+    "dependencies": [],
+    "source_sha256": "abf0fc463510095c19ed1531b04831b72ee5769b4b592fe57406db5985b750c7",
+    "adapter_sha256": "d462e6b016ad4c2952a04a86837011f73ec3b70080ddc51c47ede99f98ba89fc",
+    "local_ensures": 0
+  },
+  "chrf": {
+    "commit": "bb635f1ac63157a3d4e12bdf0d98fc62aaf2b1c7",
+    "version": "0.1.0",
+    "summary": "Sentence-level chrF2 translation scores for Unicode text",
+    "methods": [
+      "chrf_batch"
+    ],
+    "dependencies": [],
+    "source_sha256": "466677da948fb57201c009677717059a5dd96e8dcad06b073bc488e94c80ddc1",
+    "adapter_sha256": "e10cb664a5eae374287fc08adeac8f93c833803888ae2b48aaddec97e5d159f0",
+    "local_ensures": 2
+  },
+  "cron": {
+    "commit": "3858acfa8d59de3bbf5da6a5e7d9eca8b3e9094c",
+    "version": "0.1.0",
+    "summary": "Evaluate numeric five-field schedules at explicit datetimes",
+    "methods": [
+      "cron_matches"
+    ],
+    "dependencies": [],
+    "source_sha256": "f77d2bff447afb909dcb7628a4b0680b69da43ec5cd6c0e1ce60bc6a89791a57",
+    "adapter_sha256": "10d1853e91653534ddbbcac5bd6ae6e49b47fded54e4e358d00a6931486b1e9a",
+    "local_ensures": 4
+  },
+  "dag": {
+    "commit": "6757f89732c948dae88eb5ec062a072c7a7284bd",
+    "version": "0.1.0",
+    "summary": "Group integer jobs into parallel dependency layers",
+    "methods": [
+      "dependency_layers"
+    ],
+    "dependencies": [],
+    "source_sha256": "141a0820647a872e62291620f4ef95342b428e64237f768d6639f40118d27af4",
+    "adapter_sha256": "2c025f07ad0dbc14d328c8812d7192f49738a4bfd284a2a367f4337224c5f487",
+    "local_ensures": 3
+  },
+  "dict-trie": {
+    "commit": "b47fa207db9790b523a21871ccf693ed16bd8c37",
+    "version": "0.1.0",
+    "summary": "Batched dictionary lookup within a bounded Levenshtein distance",
+    "methods": [
+      "lookup_many"
+    ],
+    "dependencies": [],
+    "source_sha256": "f631dec45d0e6dd96fdabb84efca7507773e5402eabbb481b7364d52527d4612",
+    "adapter_sha256": "12a81cc932b66b4e05facc9185e87d35ab81468cb2e72999b1d7b50b647d6053",
+    "local_ensures": 2
+  },
+  "dtw": {
+    "commit": "0e9780eb15d382a9e5b67f1d87860ad9a04a6995",
+    "version": "0.1.0",
+    "summary": "Linear-memory dynamic time warping distance for unsigned integer series",
+    "methods": [
+      "distance"
+    ],
+    "dependencies": [],
+    "source_sha256": "b65b5d8054d1cb28e1670c76bacc96c2b471100cf5e5756c02b73ad454dc70cb",
+    "adapter_sha256": "9a13ef874fc0b1251ece6e4cd2a3dfbd6e7b0d6712b4c5876287346934c7e7b5",
+    "local_ensures": 2
+  },
+  "edit": {
+    "commit": "6b767bc1ca57260a2e320ea05b89f299e2e7ea2a",
+    "version": "0.1.0",
+    "summary": "Batch Levenshtein distance on Unicode strings",
+    "methods": [
+      "edit_distance_batch"
+    ],
+    "dependencies": [],
+    "source_sha256": "86cc593e2128133e5da1cdce0065bd65c8e61caefc4c5e054c8f841c653d0626",
+    "adapter_sha256": "42c472a5e4b5346a68c7fd1f7c71d69d1033a15fa4b10f85d8e9083784b19b8b",
+    "local_ensures": 3
+  },
+  "flexpolyline": {
+    "commit": "f9d494efcdc49a87540e4930c44145eba26e6254",
+    "version": "0.1.0",
+    "summary": "Encode 2D and 3D tracks in Flexible Polyline version 1",
+    "methods": [
+      "encode"
+    ],
+    "dependencies": [],
+    "source_sha256": "ea0bd030fda68bcc33640a8c4121e614d44e8c1333d4eb27ea3f00995fe651d7",
+    "adapter_sha256": "6bc63d0de69e1c1e152ee6b5f71150562373f9cd2ef02c38384b6569a10c0ae8",
+    "local_ensures": 3
+  },
+  "frechet": {
+    "commit": "0a2007044f2b9e644bb454f46fc69c65f6ec3243",
+    "version": "0.1.0",
+    "summary": "Discrete Fréchet distances for integer and floating-point paths",
+    "methods": [
+      "frechet_batch",
+      "frechet_tracks_batch"
+    ],
+    "dependencies": [],
+    "source_sha256": "0d0dee18b1de378792007c95c51bf66d6f46a54ca71c36b20c4eb12c1d7b729c",
+    "adapter_sha256": "ae1d9663c4cabc97ce0b2db7e981548f4727ff6281037bf0f7e461df84adc5fe",
+    "local_ensures": 6
+  },
+  "greatcircle": {
+    "commit": "20d84a44e77f83734da5c3be77fe0d571aae5c5d",
+    "version": "0.1.0",
+    "summary": "Batch spherical distance in kilometres for latitude and longitude pairs",
+    "methods": [
+      "great_circle_km"
+    ],
+    "dependencies": [],
+    "source_sha256": "1a14f70bcfcd75ba17007dc8d0e5838bbd2a7b99fd8f2d656a929f56ecda1dc9",
+    "adapter_sha256": "9698c70eb9142dfc117f10d74ada36f959ad4cb8dc5fb48fab849949c78be3bc",
+    "local_ensures": 0
+  },
+  "intervals": {
+    "commit": "3bfcbc71b106676e3de7edda9c229f9355e81089",
+    "version": "0.1.0",
+    "summary": "Merge strictly overlapping, half-open integer intervals",
+    "methods": [
+      "merge_intervals"
+    ],
+    "dependencies": [],
+    "source_sha256": "097466da54fa79f613ed673f23eb661d7ff28ce271aa979ebeb3b188c9965c86",
+    "adapter_sha256": "43309e8cdf91f43dbce062707d52ec19dc21f42ac106f7b7a29e8a8ebfb28256",
+    "local_ensures": 2
+  },
+  "isodate": {
+    "commit": "0ecf160e3ff82d35fc9f36bda28c63d412246786",
+    "version": "0.1.0",
+    "summary": "Batch validation and parsing of YYYY-MM-DD dates",
+    "methods": [
+      "parse_dates"
+    ],
+    "dependencies": [],
+    "source_sha256": "6eb494a29f26b711329df0efa0cb124625306b3778c7ac5530d27b2ebf5f7200",
+    "adapter_sha256": "e3c4a97fe40a5e47291745cae828bfbdc76128c8e64e42d412fc4e5bcab1f32e",
+    "local_ensures": 0
+  },
+  "julian": {
+    "commit": "d18b13c028f52f535f92307cc2e46d2f6c95f761",
+    "version": "0.1.0",
+    "summary": "Convert Gregorian dates to Julian dates at midnight",
+    "methods": [
+      "julian_days"
+    ],
+    "dependencies": [],
+    "source_sha256": "75ca3e4c5d09e48466667d18e21ab8a5c45c2a4d46e0475c89dccd926c35079f",
+    "adapter_sha256": "4c45a24a2a1720ea43808b02ead330f00ebbb61ec8fb2bbea342bcff165e9d56",
+    "local_ensures": 4
+  },
+  "keywords": {
+    "commit": "7a1e79a59f750d239894265ad310343c77ac0d92",
+    "version": "0.1.0",
+    "summary": "Find case-sensitive ASCII whole-word keywords",
+    "methods": [
+      "extract_keywords"
+    ],
+    "dependencies": [],
+    "source_sha256": "8ebcb0415545d0d67daf975fc843917404a652051bab4dfd2cd6fcf02bd1bbb2",
+    "adapter_sha256": "86a710f4fd8ac0596c2b838ab1c80a5ca9321207ce7030bd370be73e34b13590",
+    "local_ensures": 9
+  },
+  "knapsack": {
+    "commit": "f08f5e3f713e251a1a92a93cd3a6c7cbdecdd86b",
+    "version": "0.1.0",
+    "summary": "Exact zero-one knapsack with deterministic reconstruction of the selected items",
+    "methods": [
+      "solve"
+    ],
+    "dependencies": [],
+    "source_sha256": "2b6b4b570320b8adccac5d3e0a82cb9b5f8cc15f4acf167959b2f858ea676906",
+    "adapter_sha256": "fbeefa390739783a91992d87b48dfd68b7496fdd4e4e5f630dfba0911a9243dd",
+    "local_ensures": 2
+  },
+  "lcs": {
+    "commit": "1fdd586bed44472cfde50068a50268e25ea82d2d",
+    "version": "0.1.0",
+    "summary": "Unicode longest common subsequences and token-level ROUGE-L",
+    "methods": [
+      "lcs_length_batch",
+      "lcsseq_batch",
+      "rouge_l_batch"
+    ],
+    "dependencies": [],
+    "source_sha256": "dafcd8fa29943f0f8b615a2180ed5878d31402e88565c465f8e6dea42e7b8a83",
+    "adapter_sha256": "b97e04ca30cf7122a323c89e57cc41eb17ac327695cfd5e5d186145946c6d4a7",
+    "local_ensures": 7
+  },
+  "leb128": {
+    "commit": "78b6b2a8aa3aa7762c0d9d8e33804bcbe867f9d2",
+    "version": "0.1.0",
+    "summary": "Encode unsigned 32-bit integers into one canonical LEB128 stream",
+    "methods": [
+      "encode_unsigned"
+    ],
+    "dependencies": [],
+    "source_sha256": "965ac2a1d238728e4a88b5bcb4079c7c53157c0113eabb5b3488d8673d2276d7",
+    "adapter_sha256": "dc0416f730367d7fdcb2be5f92ac6a819c0c1d32b10c5c63ccbbdd1589081feb",
+    "local_ensures": 3
+  },
+  "lttb": {
+    "commit": "8b4948176d6e91e9f99907d02bfd7987928bf928",
+    "version": "0.1.0",
+    "summary": "Largest-triangle downsampling for integer-valued time series in NumPy arrays",
+    "methods": [
+      "downsample"
+    ],
+    "dependencies": [
+      "numpy>=1.23"
+    ],
+    "source_sha256": "1672b6004bb8307346d93c1b81017ef35cba42a7cabf9723d97ebdcf21574cef",
+    "adapter_sha256": "c12f8bec1f37e1eb26e843dda9910e95dbfaaf5ae66721f001a8cb0956063a49",
+    "local_ensures": 2
+  },
+  "luhn": {
+    "commit": "3f12d1f601197a9d50101dcb5e07e53907bab10d",
+    "version": "0.1.0",
+    "summary": "Validate batches of decimal check digits with the Luhn algorithm",
+    "methods": [
+      "valid_check_digits"
+    ],
+    "dependencies": [],
+    "source_sha256": "3b6c6631176b941f459fd56593df7ab29fb913e7fd575224225fcd880b346715",
+    "adapter_sha256": "ef4e0d28f0bf7734a9b6e09e1180de2177bc4aa69644816718396793a7386820",
+    "local_ensures": 3
+  },
+  "maxrects": {
+    "commit": "0a72c6ced3045cb119b46002ec7bc5566d303a27",
+    "version": "0.1.0",
+    "summary": "Single-bin MaxRects packing with optional rotation",
+    "methods": [
+      "pack_rectangles"
+    ],
+    "dependencies": [],
+    "source_sha256": "91d82efba95d4c3ac40e46f2ddee3300e61dd9da4b2fe40e2b9cfdf9baade26f",
+    "adapter_sha256": "37ef938cf3d69c889dfca7285babbdebbb65f9d9808129f6988ffc7b99b76a31",
+    "local_ensures": 3
+  },
+  "metaphone": {
+    "commit": "84ebceadef802037eff4562ae7db4c771506c75b",
+    "version": "0.1.0",
+    "summary": "Batch Double Metaphone key pairs for lowercase ASCII words",
+    "methods": [
+      "encode_many"
+    ],
+    "dependencies": [],
+    "source_sha256": "3879ca1f24e6de642e568b9c8965bcffe2f7d5966416a303078cd0c117e7b19c",
+    "adapter_sha256": "eb51264a80991e5029d4e33a008db34da02853b8068df750551dc4bffc12d1da",
+    "local_ensures": 2
+  },
+  "ngram": {
+    "commit": "8e471e2d247dfa1b605a4cf841ba9a4b2771d18f",
+    "version": "0.1.0",
+    "summary": "Batched multiset similarity of padded Unicode trigrams",
+    "methods": [
+      "compare_many"
+    ],
+    "dependencies": [],
+    "source_sha256": "d615260ece3ef4337d4bd5ac6820c187bffbd4f56f2defd8315073ef3979138b",
+    "adapter_sha256": "4f87d71b81cb574a76a6f6f3bbebd54dcabafa956b37aafdde1f08215fc7222f",
+    "local_ensures": 2
+  },
+  "pfzy": {
+    "commit": "399a705073daafe8b3212319b41909b478d4752b",
+    "version": "0.1.0",
+    "summary": "Batch fuzzy matching with scores and highlight positions for ASCII labels",
+    "methods": [
+      "rank_many"
+    ],
+    "dependencies": [],
+    "source_sha256": "16e189d109017b2db73c789639598016f0564695d17ad6865f227ab34255f4bb",
+    "adapter_sha256": "8f93c46ac9764d8c7d4e1b6abaa5d2ebe48cf14ae4f96833d0cf9f189fe656ad",
+    "local_ensures": 2
+  },
+  "pmtiles": {
+    "commit": "388ceba76a0f6d4f07223e54ba53cc5aade45220",
+    "version": "0.1.0",
+    "summary": "Batch Hilbert tile IDs for PMTiles v3 coordinates",
+    "methods": [
+      "tile_ids"
+    ],
+    "dependencies": [],
+    "source_sha256": "1de805b68707cc70e8ffa22412edae8e7617712016a6b0a310bea466af404831",
+    "adapter_sha256": "de29508f314edf7f6b94fd055aea20f3775905850c0a780f88b2e508b25ab72b",
+    "local_ensures": 5
+  },
+  "polyline": {
+    "commit": "c0697ff79421886949530bdae4b478d7b381eae7",
+    "version": "0.1.0",
+    "summary": "Encode latitude and longitude tracks as Google-style polyline strings",
+    "methods": [
+      "encode"
+    ],
+    "dependencies": [],
+    "source_sha256": "07454ced37d4407e8877c7dbd3e114fac31249601ba98beccf0cc698927182ee",
+    "adapter_sha256": "b4bd8cfd6e3a7fc8d09da48fac25baaf6c9dc91cd009e5f802ba28ec5df56fce",
+    "local_ensures": 3
+  },
+  "pyjarowinkler": {
+    "commit": "9cd65b43becc6e356b260cb515f690e45337012a",
+    "version": "0.1.0",
+    "summary": "Batched Unicode Jaro-Winkler similarity with Python rounding",
+    "methods": [
+      "similarities"
+    ],
+    "dependencies": [],
+    "source_sha256": "36d46bb303d2b467e0ccd10009a19cfab10a9b84ec12e1a8ef9e84a1bb85603c",
+    "adapter_sha256": "2b1a63437582a6d4b671749f7c95e03e950cd21555666a53d87004947a87da10",
+    "local_ensures": 2
+  },
+  "pymannkendall": {
+    "commit": "194c4497baf12a71d9867bea363fbd4b3a3e2b1d",
+    "version": "0.1.0",
+    "summary": "Batch Sen slopes and Conover intercepts for regularly sampled series",
+    "methods": [
+      "sens_slope_many"
+    ],
+    "dependencies": [
+      "numpy>=1.23"
+    ],
+    "source_sha256": "fa9c9db790a297b377bca04f61c8af5b27bc0285c64de30e1abf21794da7d3c8",
+    "adapter_sha256": "8b0bc7d4504923dfd4a4d48e2cfe4f73709bc9c03c75c49f3d78dba5cee5c250",
+    "local_ensures": 2
+  },
+  "qrmask": {
+    "commit": "2024c4ae700fb78062bbe17d88ff103e53df9b6d",
+    "version": "0.1.0",
+    "summary": "Score precomputed QR mask matrices in batches",
+    "methods": [
+      "qr_penalties_batch"
+    ],
+    "dependencies": [],
+    "source_sha256": "a4d19434f98704f9ed967dd7474ddd1e5e7452dc24ff3211d55913aa93533887",
+    "adapter_sha256": "aec5adca674779192a62784dc9f0de52cc8214fd974616076a80c89e8310a7d5",
+    "local_ensures": 3
+  },
+  "rainflow": {
+    "commit": "503bdd3d1ecf0e9f656f8cfc2c487bbfaf134b0c",
+    "version": "0.1.0",
+    "summary": "Rainflow cycle counting for integer time series",
+    "methods": [
+      "extract_cycles"
+    ],
+    "dependencies": [],
+    "source_sha256": "ac859b69e3ac03ec68db3b43d77554c714441175cadd8ce357030fe40118d6bc",
+    "adapter_sha256": "7174bcc5a85b9196eef1f05d57dbf02f5feb79983d9dfa0de8166f1202ad865a",
+    "local_ensures": 6
+  },
+  "runs": {
+    "commit": "1a814c75fff59b37bdef76c3baaa87e0c1a93290",
+    "version": "0.1.0",
+    "summary": "Find consecutive integer groups in input order",
+    "methods": [
+      "consecutive_groups"
+    ],
+    "dependencies": [],
+    "source_sha256": "b34d9ad2c6a9ab8d5a7cd27cbe2cf8839d17e34c4cb849bfe144ee625cac78cb",
+    "adapter_sha256": "3739243a54b1ea881b6226067bd099a92475ecdc46f761b1a40b2ee27b29b25f",
+    "local_ensures": 3
+  },
+  "sort": {
+    "commit": "bbb01f4f1123100b31f8ac7c310a5e703e751b4a",
+    "version": "0.1.0",
+    "summary": "Stable sorting for numeric label suffixes and release triples",
+    "methods": [
+      "natural_labels",
+      "sort_releases"
+    ],
+    "dependencies": [],
+    "source_sha256": "287346a2ef809d853962f16a083abe07448a27e16b3d3e1a11584d77e866a0a3",
+    "adapter_sha256": "55e73cfddc5d167ae243983be14a69613a97c1a530182386ddbb10e95be7f8eb",
+    "local_ensures": 0
+  },
+  "treeedit": {
+    "commit": "00196547869b79276391b2178bfe6ed281810a35",
+    "version": "0.1.0",
+    "summary": "Unit-cost edit distance between ordered labelled trees",
+    "methods": [
+      "tree_edit_batch"
+    ],
+    "dependencies": [],
+    "source_sha256": "dc1d9ba2dcbd004f7559e78dc9ba35ec8a02ad30d16d2b98d8fff945d4d2e1ab",
+    "adapter_sha256": "0bb7237912eaff046b44434bb9e1b9cb428f63cf2f43b6e1eedaab0789635c74",
+    "local_ensures": 3
+  },
+  "triangles": {
+    "commit": "91e861170e5f3fa390b1b9bbeb7a280f7a21e9e3",
+    "version": "0.1.0",
+    "summary": "Count triangles per vertex in simple undirected graphs",
+    "methods": [
+      "triangle_counts"
+    ],
+    "dependencies": [],
+    "source_sha256": "6e7bcc0c662677354f0e7a65630477a7794c686856619ecfd944b82a255c3493",
+    "adapter_sha256": "56fb0e2c548ca089e06ca73652ee168f823e18416c1d4b7487acd95808ee78f3",
+    "local_ensures": 0
+  },
+  "tripy": {
+    "commit": "c0dcc348519a8e62724136c9a73f204a0fb38b14",
+    "version": "0.1.0",
+    "summary": "Ear-clipping triangulation of simple integer polygons with area checks",
+    "methods": [
+      "triangulate"
+    ],
+    "dependencies": [],
+    "source_sha256": "2e76571359487c32f634332a1ccfd1019d03e68f679b1606865ce6c8f92a65cb",
+    "adapter_sha256": "6de87c60fe008faba948000af4cdfeaa760463c32ad58f4cf06c9561f70708a1",
+    "local_ensures": 2
+  },
+  "visvalingamwyatt": {
+    "commit": "8acbabc8bccf967b900ec726c018a835c6f57bc0",
+    "version": "0.1.0",
+    "summary": "Visvalingam-Whyatt effective area thresholds for integer paths",
+    "methods": [
+      "thresholds"
+    ],
+    "dependencies": [],
+    "source_sha256": "81dadad2bbf40be1a5cbbcd6843a4116067cc3e3acdd7aed5c55f042e3bac90b",
+    "adapter_sha256": "ac855e92a18455b551dfb5dd801890a99ec9ed624004d704721c574ce5c0fd5b",
+    "local_ensures": 2
+  },
+  "wordninja": {
+    "commit": "63ba1f0f3ba24a4be00c20099ed2bb352e88d24b",
+    "version": "0.1.0",
+    "summary": "Minimum-cost segmentation of joined ASCII words with a user-supplied vocabulary",
+    "methods": [
+      "split"
+    ],
+    "dependencies": [],
+    "source_sha256": "1139e84787d86b0e3bb62415c2ad9d5d1a8d842dd2d16f556ce12a83d754d129",
+    "adapter_sha256": "a39b40a5a2f51d7dd2ab8146f8b49f4895d7f06316fd910d658452df08c3b95c",
+    "local_ensures": 2
+  }
+}

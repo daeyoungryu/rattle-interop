@@ -1,0 +1,1185 @@
+[
+  {
+    "request": {
+      "package": "a1",
+      "args": [
+        [
+          "A1",
+          "aa9"
+        ]
+      ],
+      "method": "coordinates_to_tuples"
+    },
+    "expected": [
+      [
+        1,
+        1
+      ],
+      [
+        9,
+        27
+      ]
+    ]
+  },
+  {
+    "request": {
+      "package": "a1",
+      "method": "cells_to_addresses",
+      "args": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            26
+          ]
+        ]
+      ]
+    },
+    "expected": [
+      "A1",
+      "AA9"
+    ]
+  },
+  {
+    "request": {
+      "package": "bm25",
+      "args": [
+        [
+          [
+            "rail",
+            "map"
+          ],
+          [
+            "bus",
+            "stop"
+          ],
+          [
+            "city",
+            "park"
+          ]
+        ],
+        [
+          [
+            "rail"
+          ],
+          [
+            "ferry"
+          ]
+        ]
+      ],
+      "method": "scores"
+    },
+    "expected": [
+      [
+        0.5108256237659907,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "request": {
+      "package": "chrf",
+      "args": [
+        [
+          [
+            "서울 에",
+            "서울에"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ]
+      ],
+      "method": "chrf_batch"
+    },
+    "expected": [
+      100,
+      0
+    ]
+  },
+  {
+    "request": {
+      "package": "cron",
+      "args": [
+        [
+          [
+            "*/15 9-17 * * 1-5",
+            "2024-01-01T09:15:00"
+          ],
+          [
+            "0 9 * * *",
+            "2024-01-01T09:15:00"
+          ]
+        ]
+      ],
+      "method": "cron_matches"
+    },
+    "expected": [
+      true,
+      false
+    ]
+  },
+  {
+    "request": {
+      "package": "dag",
+      "args": [
+        [
+          [],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "method": "dependency_layers"
+    },
+    "expected": [
+      [
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3
+      ]
+    ]
+  },
+  {
+    "request": {
+      "package": "edit",
+      "args": [
+        [
+          [
+            "kitten",
+            "sitting"
+          ],
+          [
+            "서울",
+            "서울시"
+          ],
+          [
+            "ab",
+            "ba"
+          ]
+        ]
+      ],
+      "method": "edit_distance_batch"
+    },
+    "expected": [
+      3,
+      1,
+      2
+    ]
+  },
+  {
+    "request": {
+      "package": "frechet",
+      "args": [
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ]
+        ]
+      ],
+      "method": "frechet_batch"
+    },
+    "expected": [
+      0
+    ]
+  },
+  {
+    "request": {
+      "package": "frechet",
+      "method": "frechet_tracks_batch",
+      "args": [
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                3,
+                4.5
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "expected": [
+      0.5
+    ]
+  },
+  {
+    "request": {
+      "package": "greatcircle",
+      "args": [
+        [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              90
+            ]
+          ],
+          [
+            [
+              37,
+              127
+            ],
+            [
+              37,
+              127
+            ]
+          ]
+        ]
+      ],
+      "method": "great_circle_km"
+    },
+    "expected": [
+      10007.557535177228,
+      0
+    ]
+  },
+  {
+    "request": {
+      "package": "intervals",
+      "args": [
+        [
+          [
+            5,
+            7
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      ],
+      "method": "merge_intervals"
+    },
+    "expected": [
+      [
+        0,
+        5
+      ],
+      [
+        5,
+        7
+      ]
+    ]
+  },
+  {
+    "request": {
+      "package": "isodate",
+      "args": [
+        [
+          "2024-02-29",
+          "2025-01-01"
+        ]
+      ],
+      "method": "parse_dates"
+    },
+    "expected": [
+      "2024-02-29",
+      "2025-01-01"
+    ]
+  },
+  {
+    "request": {
+      "package": "julian",
+      "args": [
+        [
+          [
+            2000,
+            1,
+            1
+          ],
+          [
+            2024,
+            2,
+            29
+          ]
+        ]
+      ],
+      "method": "julian_days"
+    },
+    "expected": [
+      2451544.5,
+      2460369.5
+    ]
+  },
+  {
+    "request": {
+      "package": "keywords",
+      "args": [
+        [
+          [
+            "job",
+            "job_1",
+            "OK"
+          ],
+          "job_1: OK job_10 ok job"
+        ]
+      ],
+      "method": "extract_keywords"
+    },
+    "expected": [
+      "job_1",
+      "OK",
+      "job"
+    ]
+  },
+  {
+    "request": {
+      "package": "lcs",
+      "args": [
+        [
+          [
+            "ab",
+            "ba"
+          ],
+          [
+            "서울역",
+            "서울시"
+          ]
+        ]
+      ],
+      "method": "lcs_length_batch"
+    },
+    "expected": [
+      1,
+      2
+    ]
+  },
+  {
+    "request": {
+      "package": "lcs",
+      "method": "lcsseq_batch",
+      "args": [
+        [
+          [
+            "ab",
+            "ba"
+          ],
+          [
+            "서울역",
+            "서울시"
+          ]
+        ]
+      ]
+    },
+    "expected": [
+      "a",
+      "서울"
+    ]
+  },
+  {
+    "request": {
+      "package": "lcs",
+      "method": "rouge_l_batch",
+      "args": [
+        [
+          [
+            "a train",
+            "a bus"
+          ]
+        ]
+      ]
+    },
+    "expected": [
+      [
+        0.5,
+        0.5,
+        0.5
+      ]
+    ]
+  },
+  {
+    "request": {
+      "package": "leb128",
+      "args": [
+        [
+          0,
+          127,
+          128,
+          624485
+        ]
+      ],
+      "method": "encode_unsigned"
+    },
+    "expected": {
+      "hex": "007f8001e58e26"
+    }
+  },
+  {
+    "request": {
+      "package": "luhn",
+      "args": [
+        [
+          "123455",
+          "123456",
+          "0000"
+        ]
+      ],
+      "method": "valid_check_digits"
+    },
+    "expected": [
+      true,
+      false,
+      true
+    ]
+  },
+  {
+    "request": {
+      "package": "maxrects",
+      "args": [
+        5,
+        3,
+        [
+          [
+            6,
+            6
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "method": "pack_rectangles"
+    },
+    "expected": [
+      null,
+      [
+        0,
+        0,
+        5,
+        3
+      ],
+      null
+    ]
+  },
+  {
+    "request": {
+      "package": "qrmask",
+      "args": [
+        [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ]
+      ],
+      "method": "qr_penalties_batch"
+    },
+    "expected": [
+      0,
+      103
+    ]
+  },
+  {
+    "request": {
+      "package": "rainflow",
+      "args": [
+        [
+          0,
+          4,
+          0
+        ]
+      ],
+      "method": "extract_cycles"
+    },
+    "expected": [
+      [
+        4,
+        2,
+        0.5,
+        0,
+        1
+      ],
+      [
+        4,
+        2,
+        0.5,
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "request": {
+      "package": "runs",
+      "args": [
+        [
+          2,
+          3,
+          3,
+          4,
+          8,
+          -1,
+          0
+        ]
+      ],
+      "method": "consecutive_groups"
+    },
+    "expected": [
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        8
+      ],
+      [
+        -1,
+        0
+      ]
+    ]
+  },
+  {
+    "request": {
+      "package": "sort",
+      "args": [
+        [
+          "file12",
+          "file02",
+          "file2",
+          "file1"
+        ]
+      ],
+      "method": "natural_labels"
+    },
+    "expected": [
+      "file1",
+      "file02",
+      "file2",
+      "file12"
+    ]
+  },
+  {
+    "request": {
+      "package": "sort",
+      "method": "sort_releases",
+      "args": [
+        [
+          "2.10.0",
+          "2.9.1"
+        ]
+      ]
+    },
+    "expected": [
+      "2.9.1",
+      "2.10.0"
+    ]
+  },
+  {
+    "request": {
+      "package": "treeedit",
+      "args": [
+        [
+          [
+            [
+              "section",
+              [
+                [
+                  "title",
+                  []
+                ],
+                [
+                  "paragraph",
+                  []
+                ]
+              ]
+            ],
+            [
+              "section",
+              [
+                [
+                  "title",
+                  []
+                ],
+                [
+                  "aside",
+                  [
+                    [
+                      "paragraph",
+                      []
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "section",
+              [
+                [
+                  "title",
+                  []
+                ],
+                [
+                  "paragraph",
+                  []
+                ]
+              ]
+            ],
+            [
+              "section",
+              [
+                [
+                  "title",
+                  []
+                ],
+                [
+                  "paragraph",
+                  []
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "method": "tree_edit_batch"
+    },
+    "expected": [
+      1,
+      0
+    ]
+  },
+  {
+    "request": {
+      "package": "triangles",
+      "args": [
+        4,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      ],
+      "method": "triangle_counts"
+    },
+    "expected": {
+      "0": 1,
+      "1": 1,
+      "2": 1,
+      "3": 0
+    }
+  },
+  {
+    "request": {
+      "package": "dtw",
+      "args": [
+        [
+          0
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "method": "distance"
+    },
+    "expected": 3
+  },
+  {
+    "request": {
+      "package": "polyline",
+      "args": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "method": "encode"
+    },
+    "expected": "????"
+  },
+  {
+    "request": {
+      "package": "flexpolyline",
+      "args": [
+        [
+          [
+            0,
+            0
+          ]
+        ],
+        5
+      ],
+      "method": "encode"
+    },
+    "expected": "BFAA"
+  },
+  {
+    "request": {
+      "package": "pmtiles",
+      "args": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            31,
+            0,
+            0
+          ]
+        ]
+      ],
+      "method": "tile_ids"
+    },
+    "expected": [
+      "0",
+      "3",
+      "4",
+      "1537228672809129301"
+    ]
+  },
+  {
+    "request": {
+      "package": "wordninja",
+      "args": [
+        {
+          "rain": 1,
+          "drop": 1,
+          "raindrop": 3
+        },
+        "RainDrop"
+      ],
+      "method": "split"
+    },
+    "expected": [
+      "Rain",
+      "Drop"
+    ]
+  },
+  {
+    "request": {
+      "package": "knapsack",
+      "args": [
+        [
+          3,
+          4,
+          5
+        ],
+        [
+          4,
+          5,
+          7
+        ],
+        8
+      ],
+      "method": "solve"
+    },
+    "expected": [
+      11,
+      [
+        0,
+        2
+      ]
+    ]
+  },
+  {
+    "request": {
+      "package": "lttb",
+      "args": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        3
+      ],
+      "method": "downsample"
+    },
+    "expected": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        3,
+        0
+      ]
+    ]
+  },
+  {
+    "request": {
+      "package": "pyjarowinkler",
+      "args": [
+        [
+          [
+            "서울 ",
+            "서울"
+          ],
+          [
+            "MARTHA",
+            "MARHTA"
+          ]
+        ]
+      ],
+      "method": "similarities"
+    },
+    "expected": [
+      1,
+      0.96
+    ]
+  },
+  {
+    "request": {
+      "package": "pymannkendall",
+      "args": [
+        [
+          [
+            5,
+            7,
+            9
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      ],
+      "method": "sens_slope_many"
+    },
+    "expected": [
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  {
+    "request": {
+      "package": "tripy",
+      "args": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      ],
+      "method": "triangulate"
+    },
+    "expected": [
+      [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          2
+        ]
+      ]
+    ]
+  },
+  {
+    "request": {
+      "package": "ngram",
+      "args": [
+        [
+          [
+            "spa",
+            "spam"
+          ],
+          [
+            "서울",
+            "서울"
+          ]
+        ]
+      ],
+      "method": "compare_many"
+    },
+    "expected": [
+      0.375,
+      1
+    ]
+  },
+  {
+    "request": {
+      "package": "visvalingamwyatt",
+      "args": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      ],
+      "method": "thresholds"
+    },
+    "expected": [
+      "inf",
+      2,
+      "inf"
+    ]
+  },
+  {
+    "request": {
+      "package": "pfzy",
+      "args": [
+        "ab",
+        [
+          "a/b",
+          "x"
+        ]
+      ],
+      "method": "rank_many"
+    },
+    "expected": [
+      [
+        1.79,
+        [
+          0,
+          2
+        ]
+      ],
+      [
+        "-inf",
+        null
+      ]
+    ]
+  },
+  {
+    "request": {
+      "package": "dict-trie",
+      "args": [
+        [
+          "cats",
+          "bat",
+          "cat",
+          "dog"
+        ],
+        [
+          "cat"
+        ]
+      ],
+      "method": "lookup_many"
+    },
+    "expected": [
+      [
+        "bat",
+        "cat",
+        "cats"
+      ]
+    ]
+  },
+  {
+    "request": {
+      "package": "metaphone",
+      "args": [
+        [
+          "robert",
+          "rupert"
+        ]
+      ],
+      "method": "encode_many"
+    },
+    "expected": [
+      [
+        "RPRT",
+        ""
+      ],
+      [
+        "RPRT",
+        ""
+      ]
+    ]
+  }
+]

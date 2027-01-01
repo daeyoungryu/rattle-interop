@@ -1,0 +1,52 @@
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+mod core_ops;
+use core_ops::{Metric,score,MAX_UNITS};
+
+mod contract {
+    #![dialect(Rattle)]
+    #[total]
+    pub fn difference(a:u32,b:u32)->u32
+        ensures { a ≤ b → result ≡ b - a }
+        ensures { b < a → result ≡ a - b }
+    {
+        if a < b { b-a } else { a-b }
+    }
+    #[total]
+    pub fn from_lcs(a:u32,b:u32,k:u32)->u32
+        requires { a ≤ 8192 }
+        requires { b ≤ 8192 }
+        requires { k ≤ a }
+        requires { k ≤ b }
+        ensures { result + 2 * k ≡ a + b }
+        ensures { result ≤ 16384 }
+    {
+        (a-k)+(b-k)
+    }
+}
+
+fn reject() -> ! { std::process::exit(2) }
+
+fn main() {
+    // Exactly one TCB1 frame: operation, two LE u16 lengths, then LE units.
+    let mut frame=Vec::new();
+    if io::stdin().take((10+4*MAX_UNITS) as u64).read_to_end(&mut frame).is_err()
+        || frame.len()<9 || &frame[..4]!=b"TCB1" { reject() }
+    let n=u16::from_le_bytes([frame[5],frame[6]]) as usize;
+    let m=u16::from_le_bytes([frame[7],frame[8]]) as usize;
+    if n>MAX_UNITS || m>MAX_UNITS || frame.len()!=9+2*(n+m) {reject()}
+    let op=frame[4];
+    let kind=match op { 0=>Metric::Edit, 1|2=>Metric::Lcs, _=>reject() };
+    let data:Vec<u16>=frame[9..].chunks_exact(2).map(|s|u16::from_le_bytes([s[0],s[1]])).collect();
+    let value=match score(kind,&data[..n],&data[n..]) {Some(v)=>v, None=>reject()};
+    let delta=contract::difference(n as u32,m as u32);
+    let out=if op==0 {
+        if value < delta as usize || value > n.max(m) { reject() }
+        value as u32
+    } else {
+        if value>n.min(m) { reject() }
+        if op==1 { value as u32 }
+        else { contract::from_lcs(n as u32,m as u32,value as u32) }
+    };
+    if io::stdout().write_all(&out.to_le_bytes()).is_err() { std::process::exit(3) }
+}

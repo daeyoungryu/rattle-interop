@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+
+mod winkler {
+    #![dialect(Rattle)]
+
+    #[total]
+    pub fn prefix(n: u32) -> u32
+        ensures { n ≤ 4 → result ≡ n }
+        ensures { 4 < n → result ≡ 4 }
+    {
+        if n > 4 { 4 } else { n }
+    }
+}
+
+fn invalid() -> ! { std::process::exit(2) }
+
+fn score(a: &[char], b: &[char]) -> f64 {
+    if a == b { return 1.0; }
+    let reach = (b.len()/2).saturating_sub(1);
+    let mut used = [false; 128];
+    let mut aligned = Vec::with_capacity(a.len());
+    for (i, &ch) in a.iter().enumerate() {
+        let from = i.saturating_sub(reach);
+        let stop = b.len().min(i+reach+1);
+        for j in from..stop {
+            if !used[j] && ch == b[j] {
+                used[j] = true;
+                aligned.push(ch);
+                break;
+            }
+        }
+    }
+    if aligned.is_empty() { return 0.0; }
+    let ordered = b.iter().enumerate().filter_map(|(j, ch)| used[j].then_some(ch));
+    let misses = aligned.iter().zip(ordered).filter(|(l,r)| l != r).count();
+    let m = aligned.len() as f64;
+    let jaro = (m/a.len() as f64 + m/b.len() as f64 + (m - (misses/2) as f64)/m)/3.0;
+    let prefix = a.iter().zip(b).take_while(|(l,r)| l == r).count();
+    jaro + winkler::prefix(prefix as u32) as f64 * 0.1 * (1.0-jaro)
+}
+
+fn read_text(data: &[u8], pos: &mut usize) -> Vec<char> {
+    if *pos+2 > data.len() { invalid(); }
+    let n = u16::from_le_bytes([data[*pos],data[*pos+1]]) as usize;
+    *pos += 2;
+    if n > 512 || *pos+n > data.len() { invalid(); }
+    let s = std::str::from_utf8(&data[*pos..*pos+n]).unwrap_or_else(|_| invalid());
+    *pos += n;
+    let chars: Vec<char> = s.chars().collect();
+    if chars.len() > 128 { invalid(); }
+    chars
+}
+
+fn main() {
+    let mut data = Vec::new();
+    io::stdin().take(8388609).read_to_end(&mut data).unwrap();
+    if data.is_empty() || data.len() > 8388608 { invalid(); }
+    let mut out = Vec::new();
+    let mut pos = 0usize;
+    while pos < data.len() {
+        if out.len() >= 800000 { invalid(); }
+        let a = read_text(&data, &mut pos);
+        let b = read_text(&data, &mut pos);
+        let s = if a.len() <= b.len() { score(&a,&b) } else { score(&b,&a) };
+        out.extend_from_slice(&s.to_le_bytes());
+    }
+    io::stdout().write_all(&out).unwrap();
+}

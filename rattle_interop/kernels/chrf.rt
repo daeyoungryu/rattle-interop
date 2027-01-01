@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+
+// Little-endian u32 stream. Each record starts with mode and two word
+// counts. Buffer output so a bad record cannot return a partial batch.
+fn evaluate(data: &[u32], out: &mut Vec<u8>) -> bool {
+    let mut pos = 0usize;
+    while pos < data.len() {
+        if data.len() - pos < 3 { return false; }
+        let op = data[pos];
+        let n = data[pos + 1] as usize;
+        let m = data[pos + 2] as usize;
+        pos += 3;
+        if n + m > data.len() - pos { return false; }
+        let a = &data[pos..pos + n];
+        let b = &data[pos + n..pos + n + m];
+        pos += n + m;
+        if op == 20 {
+            if !kernel::run(a, b, out) { return false; }
+        } else { return false; }
+    }
+    true
+}
+
+fn main() {
+    let mut bytes = Vec::new();
+    io::stdin().take(16777217u64).read_to_end(&mut bytes).unwrap();
+    if bytes.len() > 16777216 || bytes.len() % 4 != 0 { std::process::exit(2); }
+    let mut data = Vec::with_capacity(bytes.len() / 4);
+    for x in bytes.chunks_exact(4) {
+        data.push(u32::from_le_bytes([x[0], x[1], x[2], x[3]]));
+    }
+    let mut out = Vec::new();
+    if !evaluate(&data, &mut out) { std::process::exit(2); }
+    io::stdout().write_all(&out).unwrap();
+}
+
+mod kernel {
+    #![dialect(Rust)]
+
+    mod overlap {
+        #![dialect(Rattle)]
+
+        // A character n-gram can only match as many times as it occurs on both sides.
+        #[total]
+        pub fn clipped(hyp: u32, reference: u32) -> u32
+            ensures { hyp ≤ reference → result ≡ hyp }
+            ensures { reference ≤ hyp → result ≡ reference }
+        {
+            if hyp < reference { hyp } else { reference }
+        }
+    }
+
+    // One sort provides contiguous groups for every n-gram order from 1 to 6.
+    // Shift code points up by one so the padding sentinel differs from U+0000.
+    fn prefixes(text: &[u32], tag: u32, rows: &mut Vec<[u32; 7]>) {
+        for i in 0..text.len() {
+            let mut row = [0u32; 7];
+            for j in 0..(text.len() - i).min(6) {
+                row[j] = text[i + j] + 1;
+            }
+            row[6] = tag;
+            rows.push(row);
+        }
+    }
+
+    fn matches(rows: &[[u32; 7]], order: usize) -> u32 {
+        let mut start = 0;
+        let mut total = 0;
+        while start < rows.len() {
+            if rows[start][order - 1] == 0 {
+                start += 1;
+                continue;
+            }
+            let mut end = start + 1;
+            let mut refs = rows[start][6];
+            while end < rows.len() && rows[start][..order] == rows[end][..order] {
+                refs += rows[end][6];
+                end += 1;
+            }
+            total += overlap::clipped((end - start) as u32 - refs, refs);
+            start = end;
+        }
+        total
+    }
+
+    fn score(a: &[u32], b: &[u32]) -> f64 {
+        let k = a.len().min(b.len()).min(6);
+        if k == 0 { return 0.0; }
+        let mut rows = Vec::with_capacity(a.len() + b.len());
+        prefixes(a, 0, &mut rows);
+        prefixes(b, 1, &mut rows);
+        rows.sort_unstable();
+        let mut precision = 0.0;
+        let mut recall = 0.0;
+        for order in 1..=k {
+            let common = matches(&rows, order) as f64;
+            precision += common / (a.len() + 1 - order) as f64;
+            recall += common / (b.len() + 1 - order) as f64;
+        }
+        precision /= k as f64;
+        recall /= k as f64;
+        if precision == 0.0 { return 0.0; }
+        100.0 * ((5.0 * precision * recall) / (4.0 * precision + recall))
+    }
+
+    pub fn run(a: &[u32], b: &[u32], out: &mut Vec<u8>) -> bool {
+        if a.len() > 4096 || b.len() > 4096 || out.len() >= 800000 { return false; }
+        for &c in a { if c > 0x10ffff { return false; } }
+        for &c in b { if c > 0x10ffff { return false; } }
+        out.extend_from_slice(&score(a, b).to_bits().to_le_bytes());
+        true
+    }
+}
+

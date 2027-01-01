@@ -1,0 +1,147 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+
+fn emit(out: &mut Vec<u8>, word: u32) {
+    out.extend_from_slice(&word.to_le_bytes());
+}
+
+// Little-endian u32 stream. Each record starts with mode and two word
+// counts. Buffer output so a bad record cannot return a partial batch.
+fn evaluate(data: &[u32], out: &mut Vec<u8>) -> bool {
+    let mut pos = 0usize;
+    while pos < data.len() {
+        if data.len() - pos < 3 { return false; }
+        let op = data[pos];
+        let n = data[pos + 1] as usize;
+        let m = data[pos + 2] as usize;
+        pos += 3;
+        if n + m > data.len() - pos { return false; }
+        let a = &data[pos..pos + n];
+        let b = &data[pos + n..pos + n + m];
+        pos += n + m;
+        if op == 2 {
+            if n > 8192 { return false; }
+            if n < 4 || n != m || n % 2 != 0 { return false; }
+            for &v in a { if v > 40000 { return false; } }
+            for &v in b { if v > 40000 { return false; } }
+            emit(out, frechet::squared(a, b));
+        } else if op == 5 {
+            if n > 16384 || m > 16384 || !track::run(a, b, out) { return false; }
+        } else { return false; }
+    }
+    true
+}
+
+fn main() {
+    let mut bytes = Vec::new();
+    io::stdin().take(16777217u64).read_to_end(&mut bytes).unwrap();
+    if bytes.len() > 16777216 || bytes.len() % 4 != 0 { std::process::exit(2); }
+    let mut data = Vec::with_capacity(bytes.len() / 4);
+    for x in bytes.chunks_exact(4) {
+        data.push(u32::from_le_bytes([x[0], x[1], x[2], x[3]]));
+    }
+    let mut out = Vec::new();
+    if !evaluate(&data, &mut out) { std::process::exit(2); }
+    io::stdout().write_all(&out).unwrap();
+}
+
+mod bottleneck {
+    #![dialect(Rattle)]
+
+    // A path arriving at this cell via the cheapest of three predecessors
+    // must still pay at least the current squared separation.
+    #[total]
+    pub fn step(up: u32, diag: u32, left: u32, cost: u32) -> u32
+        ensures { up ≤ diag → up ≤ left → cost ≤ up → result ≡ up }
+        ensures { diag ≤ up → diag ≤ left → cost ≤ diag → result ≡ diag }
+        ensures { left ≤ up → left ≤ diag → cost ≤ left → result ≡ left }
+        ensures { up ≤ cost → result ≡ cost }
+        ensures { diag ≤ cost → result ≡ cost }
+        ensures { left ≤ cost → result ≡ cost }
+    {
+        let best = if up < diag { up } else { diag };
+        let prior = if best < left { best } else { left };
+        if prior < cost { cost } else { prior }
+    }
+}
+
+mod frechet {
+    #![dialect(Rust)]
+
+    // Discrete Frechet distance (Eiter and Mannila, 1994), in squared units.
+    // The caller validates nonempty interleaved XY slices in 0..=40000.
+    // A common translation preserves distances. Squaring preserves the order
+    // used by min and max, so the caller needs just one square root per pair.
+    pub fn squared(a: &[u32], b: &[u32]) -> u32 {
+        let width = b.len() / 2;
+        // Seed the diagonal before the first cell with zero. Other entries
+        // beyond the top and left edges are unreachable, even at max distance.
+        let mut prev = vec![u32::MAX; width + 1];
+        let mut row = vec![u32::MAX; width + 1];
+        prev[0] = 0;
+        for i in 0..a.len() / 2 {
+            row[0] = u32::MAX;
+            for j in 0..width {
+                let dx = a[2 * i].abs_diff(b[2 * j]);
+                let dy = a[2 * i + 1].abs_diff(b[2 * j + 1]);
+                // At most 2 * 40000^2 = 3200000000, strictly below u32::MAX.
+                let cost = dx * dx + dy * dy;
+                row[j + 1] = crate::bottleneck::step(prev[j + 1], prev[j], row[j], cost);
+            }
+            std::mem::swap(&mut prev, &mut row);
+        }
+        prev[width]
+    }
+}
+
+mod track {
+    #![dialect(Rust)]
+
+    // Two 32-bit words per binary64 coordinate. Normal video coordinates,
+    // including signed subpixel offsets, need no scaling or rounding.
+    fn coordinates(data: &[u32]) -> Vec<f64> {
+        let mut result = Vec::with_capacity(data.len() / 2);
+        for pair in data.chunks_exact(2) {
+            let bits = pair[0] as u64 | ((pair[1] as u64) << 32);
+            let x = f64::from_bits(bits);
+            if !x.is_finite() || x.abs() > 1000000000.0 { return Vec::new(); }
+            result.push(x);
+        }
+        result
+    }
+
+    fn squared(a: &[f64], b: &[f64]) -> f64 {
+        let width = b.len() / 2;
+        let mut row = vec![1.0e30f64; width + 1];
+        row[0] = 0.0;
+        for i in 0..a.len()/2 {
+            let mut diagonal = row[0];
+            row[0] = 1.0e30;
+            for j in 0..width {
+                let x = a[2*i] - b[2*j];
+                let y = a[2*i+1] - b[2*j+1];
+                let cost = x*x + y*y;
+                let up = row[j+1];
+                let best = if up < diagonal { up } else { diagonal };
+                let prior = if row[j] < best { row[j] } else { best };
+                row[j+1] = if prior < cost { cost } else { prior };
+                diagonal = up;
+            }
+        }
+        row[width]
+    }
+
+    pub fn run(x: &[u32], y: &[u32], out: &mut Vec<u8>) -> bool {
+        if x.len() < 8 || y.len() < 8 || x.len() % 4 != 0 || y.len() % 4 != 0 {
+            return false;
+        }
+        let a = coordinates(x);
+        let b = coordinates(y);
+        if a.is_empty() || b.is_empty() { return false; }
+        let dist = if a.len() >= b.len() { squared(&a, &b) } else { squared(&b, &a) };
+        out.extend_from_slice(&dist.to_bits().to_le_bytes());
+        true
+    }
+}
+

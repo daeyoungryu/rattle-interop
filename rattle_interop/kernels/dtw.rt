@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+
+mod local {
+    #![dialect(Rattle)]
+
+    #[total]
+    pub fn gap(a: u32, b: u32) -> u32
+        ensures { b ≤ a → result ≡ a - b }
+        ensures { a < b → result ≡ b - a }
+    {
+        if a >= b { a - b } else { b - a }
+    }
+}
+
+fn main() {
+    let mut data = Vec::new();
+    io::stdin().take(32777).read_to_end(&mut data).unwrap();
+    if data.len() < 16 || data.len() % 4 != 0 { std::process::exit(2); }
+    let v: Vec<u32> = data.chunks_exact(4).map(|a|
+        u32::from_le_bytes([a[0], a[1], a[2], a[3]])).collect();
+    let n = v[0] as usize;
+    let m = v[1] as usize;
+    if n == 0 || m == 0 || n > 4096 || m > 4096 || v.len() != 2 + n + m {
+        std::process::exit(2);
+    }
+    let (a, b) = v[2..].split_at(n);
+    // At most 8191 local costs of at most u32::MAX. Infinity is never added.
+    let mut row = vec![u64::MAX; m + 1];
+    row[0] = 0;
+    for &x in a {
+        let mut diag = row[0];
+        row[0] = u64::MAX;
+        for (j, &y) in b.iter().enumerate() {
+            let above = row[j+1];
+            let best = diag.min(above).min(row[j]);
+            row[j+1] = best + local::gap(x, y) as u64;
+            diag = above;
+        }
+    }
+    io::stdout().write_all(&row[m].to_le_bytes()).unwrap();
+}

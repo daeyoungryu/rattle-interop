@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+use std::io::{self,Read,Write};
+
+mod significance {
+    #![dialect(Rattle)]
+
+    #[total]
+    pub fn floor(previous: u64, current: u64) -> u64
+        ensures { previous ≤ current → result ≡ current }
+        ensures { current < previous → result ≡ previous }
+    {
+        if current < previous { previous } else { current }
+    }
+}
+
+fn invalid() -> ! { std::process::exit(2) }
+type Point = (i64, i64);
+
+fn twice(a: Point, b: Point, c: Point) -> u64 {
+    ((b.0-a.0)*(c.1-a.1) - (b.1-a.1)*(c.0-a.0)).unsigned_abs()
+}
+
+fn main() {
+    let mut bytes = Vec::new();
+    io::stdin().take(800001).read_to_end(&mut bytes).unwrap();
+    if bytes.len() < 24 || bytes.len()%8 != 0 { invalid(); }
+    let p: Vec<Point> = bytes.chunks_exact(8).map(|r| (
+        i32::from_le_bytes(r[..4].try_into().unwrap()) as i64,
+        i32::from_le_bytes(r[4..].try_into().unwrap()) as i64)).collect();
+    if p.iter().any(|&(x,y)| x.abs()>1000000 || y.abs()>1000000) { invalid(); }
+    let n = p.len();
+    let mut left: Vec<usize> = (0..n).map(|i| i.saturating_sub(1)).collect();
+    let mut right: Vec<usize> = (1..=n).collect();
+    let mut alive = vec![true;n];
+    let mut threshold = vec![u64::MAX;n];
+    let mut queue = BinaryHeap::new();
+    for i in 1..n-1 {
+        threshold[i] = twice(p[i-1],p[i],p[i+1]);
+        queue.push(Reverse((threshold[i],i)));
+    }
+    let mut forced = None;
+    for _ in 0..n-2 {
+        let i = if let Some(i) = forced.take() { i } else {
+            loop {
+                let Reverse((old,j)) = queue.pop().unwrap();
+                if alive[j] && old == threshold[j] { break j; }
+            }
+        };
+        let (l,r) = (left[i],right[i]);
+        alive[i] = false;
+        right[l] = r;
+        left[r] = l;
+        // A newly floored neighbor takes precedence. Visit left last for ties.
+        for j in [r,l] {
+            if j == 0 || j == n-1 { continue; }
+            let fresh = twice(p[left[j]], p[j], p[right[j]]);
+            threshold[j] = significance::floor(threshold[i],fresh);
+            if fresh <= threshold[i] { forced = Some(j); }
+            queue.push(Reverse((threshold[j],j)));
+        }
+    }
+    let mut out = Vec::with_capacity(8*n);
+    for value in threshold {
+        let x = if value == u64::MAX { f64::INFINITY } else { value as f64 * 0.5 };
+        out.extend_from_slice(&x.to_le_bytes());
+    }
+    io::stdout().write_all(&out).unwrap();
+}

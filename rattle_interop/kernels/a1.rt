@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+
+fn emit(out: &mut Vec<u8>, word: u32) {
+    out.extend_from_slice(&word.to_le_bytes());
+}
+
+// Little-endian u32 stream. Each record starts with mode and two word
+// counts. Buffer output so a bad record cannot return a partial batch.
+fn evaluate(data: &[u32], out: &mut Vec<u8>) -> bool {
+    let mut pos = 0usize;
+    while pos < data.len() {
+        if data.len() - pos < 3 { return false; }
+        let op = data[pos];
+        let n = data[pos + 1] as usize;
+        let m = data[pos + 2] as usize;
+        pos += 3;
+        if n + m > data.len() - pos { return false; }
+        let a = &data[pos..pos + n];
+        let b = &data[pos + n..pos + n + m];
+        pos += n + m;
+        if op == 7 {
+            if m != 0 || !cells::run(a, out) { return false; }
+        } else if op == 10 {
+            if m != 0 || n > 2000000 || !address::run(a, out) { return false; }
+        } else { return false; }
+    }
+    true
+}
+
+fn main() {
+    let mut bytes = Vec::new();
+    io::stdin().take(16777217u64).read_to_end(&mut bytes).unwrap();
+    if bytes.len() > 16777216 || bytes.len() % 4 != 0 { std::process::exit(2); }
+    let mut data = Vec::with_capacity(bytes.len() / 4);
+    for x in bytes.chunks_exact(4) {
+        data.push(u32::from_le_bytes([x[0], x[1], x[2], x[3]]));
+    }
+    let mut out = Vec::new();
+    if !evaluate(&data, &mut out) { std::process::exit(2); }
+    io::stdout().write_all(&out).unwrap();
+}
+
+mod cells {
+    #![dialect(Rust)]
+    use crate::emit;
+
+    // Bare A1 addresses. A row of zero marks the column-reading state.
+    // Bounds are checked after each digit, so the next multiply fits u32.
+    pub fn run(a: &[u32], out: &mut Vec<u8>) -> bool {
+        let mut col = 0u32;
+        let mut row = 0u32;
+        let mut padding = 0u32;
+        for &word in a {
+            for byte in word.to_le_bytes() {
+                if byte == 0 {
+                    padding += 1;
+                    if padding > 3 { return false; }
+                } else if padding != 0 {
+                    return false;
+                } else if byte == 10 {
+                    if row == 0 { return false; }
+                    emit(out, row);
+                    emit(out, col);
+                    col = 0;
+                    row = 0;
+                } else if byte >= 48 && byte <= 57 {
+                    if col == 0 || (row == 0 && byte == 48) { return false; }
+                    row = row * 10 + (byte - 48) as u32;
+                    if row > 1048576 { return false; }
+                } else {
+                    // Fold ASCII lowercase into uppercase, then decode bijective base 26.
+                    let upper = byte & 223;
+                    if row != 0 || upper < 65 || upper > 90 { return false; }
+                    col = col * 26 + (upper - 64) as u32;
+                    if col > 16384 { return false; }
+                }
+            }
+        }
+        // Incomplete final addresses cannot be terminated by padding.
+        col == 0 && row == 0
+    }
+}
+
+mod address {
+    #![dialect(Rust)]
+
+    // Zero-based row and column -> relative A1 address. Column numbers
+    // use bijective base 26 and rows use ordinary decimal.
+    pub fn run(cells: &[u32], out: &mut Vec<u8>) -> bool {
+        if cells.len() % 2 != 0 { return false; }
+        let mut scratch = [0u8; 8];
+        for cell in cells.chunks_exact(2) {
+            if cell[0] >= 1048576 || cell[1] >= 16384 { return false; }
+            let mut col = cell[1] + 1;
+            let mut i = 0usize;
+            while col != 0 {
+                col -= 1;
+                scratch[i] = 65 + (col % 26) as u8;
+                col /= 26;
+                i += 1;
+            }
+            while i != 0 { i -= 1; out.push(scratch[i]); }
+            let mut row = cell[0] + 1;
+            while row != 0 {
+                scratch[i] = 48 + (row % 10) as u8;
+                row /= 10;
+                i += 1;
+            }
+            while i != 0 { i -= 1; out.push(scratch[i]); }
+            out.push(10);
+        }
+        true
+    }
+}
+

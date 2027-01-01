@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+
+mod bins {
+    #![dialect(Rattle)]
+
+    #[total]
+    pub fn extra(index: u32, remainder: u32) -> u32
+        ensures { index < remainder → result ≡ 1 }
+        ensures { remainder ≤ index → result ≡ 0 }
+    {
+        if index < remainder { 1 } else { 0 }
+    }
+}
+
+fn invalid() -> ! { std::process::exit(2) }
+
+fn main() {
+    let mut bytes = Vec::new();
+    io::stdin().take(16000005).read_to_end(&mut bytes).unwrap();
+    if bytes.len() < 52 || bytes.len() % 16 != 4 { invalid(); }
+    let target = u32::from_le_bytes(bytes[..4].try_into().unwrap()) as usize;
+    let n = bytes.len()/16;
+    if target < 3 || target > n { invalid(); }
+    let mut rows = Vec::with_capacity(n);
+    let mut prior = f64::NEG_INFINITY;
+    for raw in bytes[4..].chunks_exact(16) {
+        let x = f64::from_le_bytes(raw[..8].try_into().unwrap());
+        let y = f64::from_le_bytes(raw[8..].try_into().unwrap());
+        if x <= prior || x.abs() > 1e9 || y.abs() > 1e9 ||
+            x.fract() != 0.0 || y.fract() != 0.0 { invalid(); }
+        rows.push((x,y));
+        prior = x;
+    }
+    let buckets = target - 2;
+    let base = (n-2) / buckets;
+    let rem = ((n-2) % buckets) as u32;
+    let width = |i| base + bins::extra(i,rem) as usize;
+    let mut indices = vec![0u32];
+    let mut lo = 1usize;
+    for k in 0..buckets {
+        let hi = lo + width(k as u32);
+        let stop = if k+1 == buckets { n } else { hi + width((k+1) as u32) };
+        let mut cx = 0.0;
+        let mut cy = 0.0;
+        for &(x,y) in &rows[hi..stop] { cx += x; cy += y; }
+        cx /= (stop-hi) as f64;
+        cy /= (stop-hi) as f64;
+        let (ax,ay) = rows[*indices.last().unwrap() as usize];
+        let mut best = lo;
+        let mut score = -1.0;
+        for j in lo..hi {
+            let (x,y) = rows[j];
+            let area = ((ax-cx)*(y-ay) - (ax-x)*(cy-ay)).abs();
+            if area > score { best = j; score = area; }
+        }
+        indices.push(best as u32);
+        lo = hi;
+    }
+    indices.push((n-1) as u32);
+    let mut out = Vec::with_capacity(4 * target);
+    for i in indices { out.extend_from_slice(&i.to_le_bytes()); }
+    io::stdout().write_all(&out).unwrap();
+}

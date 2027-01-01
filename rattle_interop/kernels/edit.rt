@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+
+fn emit(out: &mut Vec<u8>, word: u32) {
+    out.extend_from_slice(&word.to_le_bytes());
+}
+
+// Little-endian u32 stream. Each record starts with mode and two word
+// counts. Buffer output so a bad record cannot return a partial batch.
+fn evaluate(data: &[u32], out: &mut Vec<u8>) -> bool {
+    let mut pos = 0usize;
+    while pos < data.len() {
+        if data.len() - pos < 3 { return false; }
+        let op = data[pos];
+        let n = data[pos + 1] as usize;
+        let m = data[pos + 2] as usize;
+        pos += 3;
+        if n + m > data.len() - pos { return false; }
+        let a = &data[pos..pos + n];
+        let b = &data[pos + n..pos + n + m];
+        pos += n + m;
+        if op == 11 {
+            if !scores::run(op, a, b, out) { return false; }
+        } else { return false; }
+    }
+    true
+}
+
+fn main() {
+    let mut bytes = Vec::new();
+    io::stdin().take(16777217u64).read_to_end(&mut bytes).unwrap();
+    if bytes.len() > 16777216 || bytes.len() % 4 != 0 { std::process::exit(2); }
+    let mut data = Vec::with_capacity(bytes.len() / 4);
+    for x in bytes.chunks_exact(4) {
+        data.push(u32::from_le_bytes([x[0], x[1], x[2], x[3]]));
+    }
+    let mut out = Vec::new();
+    if !evaluate(&data, &mut out) { std::process::exit(2); }
+    io::stdout().write_all(&out).unwrap();
+}
+
+mod scores {
+    mod costs {
+        #![dialect(Rattle)]
+
+        // Minimum of the three candidate costs, including ties.
+        #[total]
+        pub fn edit(diag: u32, deletion: u32, insertion: u32) -> u32
+            ensures { diag ≤ deletion → diag ≤ insertion → result ≡ diag }
+            ensures { deletion ≤ diag → deletion ≤ insertion → result ≡ deletion }
+            ensures { insertion ≤ diag → insertion ≤ deletion → result ≡ insertion }
+        {
+            let gap = if deletion < insertion { deletion } else { insertion };
+            if diag < gap { diag } else { gap }
+        }
+
+    }
+
+    // Unit-cost Levenshtein distance. Keep only one row of prefix costs.
+    fn distance(a: &[u32], b: &[u32]) -> u32 {
+        let mut row = Vec::with_capacity(b.len() + 1);
+        for j in 0..=b.len() { row.push(j as u32); }
+        for &x in a {
+            let mut corner = row[0];
+            let mut left = corner + 1;
+            row[0] = left;
+            for j in 0..b.len() {
+                let top = row[j + 1];
+                let replace = corner + if x == b[j] { 0 } else { 1 };
+                left = costs::edit(replace, top + 1, left + 1);
+                row[j + 1] = left;
+                corner = top;
+            }
+        }
+        row[b.len()]
+    }
+
+    pub fn run(op: u32, a: &[u32], b: &[u32], out: &mut Vec<u8>) -> bool {
+        if op == 11 {
+            if a.len() > 4096 || b.len() > 4096 { return false; }
+            for &c in a { if c > 0x10ffff { return false; } }
+            for &c in b { if c > 0x10ffff { return false; } }
+            let d = if a.len() >= b.len() { distance(a, b) } else { distance(b, a) };
+            super::emit(out, d);
+            return true;
+        }
+        false
+    }
+}
+

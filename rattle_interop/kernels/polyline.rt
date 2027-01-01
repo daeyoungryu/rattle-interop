@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+const CHARS: &[u8; 64] = b"?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+
+mod digits {
+    #![dialect(Rattle)]
+
+    #[total]
+    pub fn digit(x: u8, more: bool) -> u8
+        ensures { result < 64 }
+        ensures { x < 32 → (more ≡ true → result ≡ x + 32) }
+        ensures { x < 32 → (more ≡ false → result ≡ x) }
+    {
+        if x >= 32 { 0 } else if more { x + 32 } else { x }
+    }
+}
+
+fn emit(mut value: u64, encoded: &mut Vec<u8>) {
+    loop {
+        let low = (value & 31) as u8;
+        value >>= 5;
+        encoded.push(CHARS[digits::digit(low, value != 0) as usize]);
+        if value == 0 { break; }
+    }
+}
+
+fn invalid() -> ! { std::process::exit(2) }
+
+fn main() {
+    let mut src = Vec::new();
+    io::stdin().take(6000005).read_to_end(&mut src).unwrap();
+    if src.len() < 4 || src[0] > 7 || src[3] != 0 { invalid(); }
+    let precision = src[0];
+    let mut result = Vec::with_capacity(src.len() / 2);
+    if src[1] > 1 || src[2] != 0 { invalid(); }
+    let dims: usize = 2;
+    let stride = dims * 8;
+    if (src.len()-4) % stride != 0 || (src.len()-4)/stride > 250000 { invalid(); }
+    let mut prev = [0i64; 3];
+    let factor = 10u32.pow(precision as u32) as f64;
+    for point in src[4..].chunks_exact(stride) {
+        for axis in 0..dims {
+            let off = 8 * (if src[1] == 1 { 1 - axis } else { axis });
+            let x = f64::from_le_bytes(point[off..off+8].try_into().unwrap());
+            if !x.is_finite() || x.abs() > 10000000.0 { invalid(); }
+            let scaled = x * factor;
+            let quantized = (scaled.abs() + 0.5).floor().copysign(scaled) as i64;
+            let delta = quantized - prev[axis];
+            let unsigned = if delta >= 0 { delta * 2 } else { -2 * delta - 1 };
+            emit(unsigned as u64, &mut result);
+            prev[axis] = quantized;
+        }
+    }
+    io::stdout().write_all(&result).unwrap();
+}

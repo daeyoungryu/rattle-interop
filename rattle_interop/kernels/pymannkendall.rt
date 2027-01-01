@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self,Read,Write};
+
+mod index {
+    #![dialect(Rattle)]
+
+    #[total]
+    pub fn span(first: u32, last: u32) -> u32
+        ensures { first < last → result ≡ last - first }
+        ensures { last ≤ first → result ≡ 0 }
+    {
+        if last > first { last - first } else { 0 }
+    }
+}
+
+fn invalid() -> ! { std::process::exit(2) }
+
+fn median(a: &mut [f64]) -> f64 {
+    let n = a.len();
+    let (left, p, _) = a.select_nth_unstable_by(n/2, f64::total_cmp);
+    if n%2 == 1 { return *p; }
+    let low = left.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    (low + *p) * 0.5
+}
+
+fn main() {
+    let mut packet = Vec::new();
+    io::stdin().take(8388613).read_to_end(&mut packet).unwrap();
+    if packet.len() < 20 || packet.len()%8 != 4 { invalid(); }
+    let width = u32::from_le_bytes(packet[..4].try_into().unwrap()) as usize;
+    if !(2..=2048).contains(&width) || (packet.len()-4)%(width*8) != 0 { invalid(); }
+    let count = (packet.len()-4)/(width*8);
+    let pairs = width*(width-1)/2;
+    if count*pairs > 16000000 { invalid(); }
+    let mut answer = Vec::with_capacity(count*16);
+    let mut slopes = Vec::with_capacity(pairs);
+    for row in packet[4..].chunks_exact(8*width) {
+        let mut values: Vec<f64> = row.chunks_exact(8)
+            .map(|w| f64::from_le_bytes(w.try_into().unwrap())).collect();
+        if values.iter().any(|v| !v.is_finite() || v.abs() > 1e100) { invalid(); }
+        slopes.clear();
+        for i in 0..width-1 {
+            for j in i+1..width {
+                let gap = index::span(i as u32,j as u32) as f64;
+                slopes.push((values[j]-values[i])/gap);
+            }
+        }
+        let slope = median(&mut slopes);
+        let intercept = median(&mut values) - (width-1) as f64 * 0.5 * slope;
+        answer.extend_from_slice(&slope.to_le_bytes());
+        answer.extend_from_slice(&intercept.to_le_bytes());
+    }
+    io::stdout().write_all(&answer).unwrap();
+}

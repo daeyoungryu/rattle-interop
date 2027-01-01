@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self,Read,Write};
+use std::collections::BTreeMap;
+
+mod cost {
+    #![dialect(Rattle)]
+
+    #[total]
+    pub fn minimum(a: u32, b: u32) -> u32
+        ensures { a ≤ b → result ≡ a }
+        ensures { b < a → result ≡ b }
+    {
+        if a <= b { a } else { b }
+    }
+}
+
+fn invalid() -> ! { std::process::exit(2) }
+
+#[derive(Default)]
+struct Branch {
+    edges: BTreeMap<u8,usize>,
+    word: Option<u32>,
+}
+
+fn visit(tree: &[Branch], node: usize, prior: &[u32], query: &[u8], limit: u32, hits: &mut Vec<u32>) {
+    for (&ch,&next) in &tree[node].edges {
+        let mut row = [0u32;33];
+        row[0] = prior[0]+1;
+        let mut least = row[0];
+        for (j,&byte) in query.iter().enumerate() {
+            let alter = prior[j] + (byte != ch) as u32;
+            let extend = cost::minimum(row[j],prior[j+1])+1;
+            row[j+1] = cost::minimum(alter,extend);
+            least = least.min(row[j+1]);
+        }
+        if least > limit { continue; }
+        if row[query.len()] <= limit {
+            if let Some(index) = tree[next].word { hits.push(index); }
+        }
+        visit(tree,next,&row,query,limit,hits);
+    }
+}
+
+fn main() {
+    let mut bytes = Vec::new();
+    io::stdin().take(600001).read_to_end(&mut bytes).unwrap();
+    if bytes.len()<5 || bytes.len()>600000 || bytes[0]>2 { invalid(); }
+    let size = u32::from_le_bytes(bytes[1..5].try_into().unwrap()) as usize;
+    let parts: Vec<&[u8]> = bytes[5..].split(|&x| x==0).collect();
+    if size==0 || size>20000 || parts.len()<=size || parts.len()-size>2000 ||
+        size*(parts.len()-size)>2000000 { invalid(); }
+    if parts.iter().any(|w| w.is_empty() || w.len()>32 || !w.iter().all(u8::is_ascii_lowercase)) { invalid(); }
+    let mut tree = vec![Branch::default()];
+    for (idx,w) in parts[..size].iter().enumerate() {
+        let mut node = 0;
+        for &c in *w {
+            node = if let Some(&child) = tree[node].edges.get(&c) { child } else {
+                let id = tree.len();
+                tree.push(Branch::default());
+                tree[node].edges.insert(c,id);
+                id
+            };
+        }
+        tree[node].word = Some(idx as u32);
+    }
+    let mut output = Vec::new();
+    let start: Vec<u32> = (0..=32).collect();
+    for q in &parts[size..] {
+        let mut hits = Vec::new();
+        visit(&tree,0,&start,q,bytes[0] as u32,&mut hits);
+        output.extend_from_slice(&(hits.len() as u32).to_le_bytes());
+        for k in hits { output.extend_from_slice(&k.to_le_bytes()); }
+    }
+    io::stdout().write_all(&output).unwrap();
+}

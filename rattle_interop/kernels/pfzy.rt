@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self,Read,Write};
+
+mod skip {
+    #![dialect(Rattle)]
+
+    #[total]
+    pub fn penalty(trailing: bool) -> u32
+        ensures { trailing ≡ true → result ≡ 5 }
+        ensures { trailing ≡ false → result ≡ 10 }
+    {
+        if trailing { 5 } else { 10 }
+    }
+}
+
+fn invalid() -> ! { std::process::exit(2) }
+
+fn bonus(prev: u8, ch: u8) -> f64 {
+    match prev {
+        b'/' => 0.9,
+        b'-' | b'_' | b' ' => 0.8,
+        b'.' => 0.6,
+        x if x.is_ascii_lowercase() && ch.is_ascii_uppercase() => 0.7,
+        _ => 0.0
+    }
+}
+
+fn rank(query: &[u8], word: &[u8], out: &mut Vec<u8>) {
+    let n = word.len();
+    let m = query.len();
+    let mut at = 0usize;
+    for &x in word {
+        if at < m && x.to_ascii_lowercase() == query[at] { at += 1; }
+    }
+    if at != m {
+        out.extend_from_slice(&f64::NEG_INFINITY.to_le_bytes());
+        return;
+    }
+    if n == m {
+        out.extend_from_slice(&f64::INFINITY.to_le_bytes());
+        out.extend(0..m as u8);
+        return;
+    }
+    // Keep only the preceding score row and a two-bit trace per cell.
+    let mut best = vec![f64::NEG_INFINITY;n];
+    let mut hit = best.clone();
+    let mut trace = vec![0u8;m*n];
+    for i in 0..m {
+        let gap = skip::penalty(i+1==m) as f64 / 1000.0;
+        let mut recent = f64::NEG_INFINITY;
+        let mut diag = f64::NEG_INFINITY;
+        let mut chain = f64::NEG_INFINITY;
+        for j in 0..n {
+            let left = if j==0 { b'/' } else { word[j-1] };
+            let step = chain+1.0;
+            let value = if word[j].to_ascii_lowercase() != query[i] {
+                f64::NEG_INFINITY
+            } else if i == 0 {
+                bonus(left,word[j]) - (j as f64)*0.005
+            } else {
+                step.max(diag+bonus(left,word[j]))
+            };
+            recent = value.max(recent-gap);
+            if value.is_finite() {
+                trace[i*n+j] = 1 + 2*(value==recent) as u8 + 4*(i>0 && recent==step) as u8;
+            }
+            diag = best[j];
+            chain = hit[j];
+            best[j] = recent;
+            hit[j] = value;
+        }
+    }
+    out.extend_from_slice(&best[n-1].to_le_bytes());
+    let mut j = n;
+    let mut must_match = false;
+    let mut positions = vec![0u8;m];
+    for i in (0..m).rev() {
+        while j > 0 {
+            j -= 1;
+            let flags = trace[i*n+j];
+            if flags != 0 && (must_match || flags&2 != 0) {
+                must_match = flags&4 != 0;
+                positions[i] = j as u8;
+                break;
+            }
+        }
+    }
+    out.extend_from_slice(&positions);
+}
+
+fn main() {
+    let mut data = Vec::new();
+    io::stdin().take(4096001).read_to_end(&mut data).unwrap();
+    if data.len() < 3 || data.len() > 4096000 { invalid(); }
+    let k = data[0] as usize;
+    if !(1..=32).contains(&k) || data.len() <= k+1 { invalid(); }
+    let q = &data[1..1+k];
+    if !q.iter().all(u8::is_ascii_lowercase) { invalid(); }
+    let mut p = k+1;
+    let mut count = 0u32;
+    let mut out = Vec::new();
+    while p < data.len() {
+        let n = data[p] as usize;
+        p += 1;
+        count += 1;
+        if p+n>data.len() || count>50000 || !data[p..p+n].is_ascii() { invalid(); }
+        rank(q,&data[p..p+n],&mut out);
+        p += n;
+    }
+    io::stdout().write_all(&out).unwrap();
+}

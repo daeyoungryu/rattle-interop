@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+
+fn emit(out: &mut Vec<u8>, word: u32) {
+    out.extend_from_slice(&word.to_le_bytes());
+}
+
+// Little-endian u32 stream. Each record starts with mode and two word
+// counts. Buffer output so a bad record cannot return a partial batch.
+fn evaluate(data: &[u32], out: &mut Vec<u8>) -> bool {
+    let mut pos = 0usize;
+    while pos < data.len() {
+        if data.len() - pos < 3 { return false; }
+        let op = data[pos];
+        let n = data[pos + 1] as usize;
+        let m = data[pos + 2] as usize;
+        pos += 3;
+        if n + m > data.len() - pos { return false; }
+        let a = &data[pos..pos + n];
+        let b = &data[pos + n..pos + n + m];
+        pos += n + m;
+        if op == 13 {
+            if !search::layers(a, b, out) { return false; }
+        } else { return false; }
+    }
+    true
+}
+
+fn main() {
+    let mut bytes = Vec::new();
+    io::stdin().take(16777217u64).read_to_end(&mut bytes).unwrap();
+    if bytes.len() > 16777216 || bytes.len() % 4 != 0 { std::process::exit(2); }
+    let mut data = Vec::with_capacity(bytes.len() / 4);
+    for x in bytes.chunks_exact(4) {
+        data.push(u32::from_le_bytes([x[0], x[1], x[2], x[3]]));
+    }
+    let mut out = Vec::new();
+    if !evaluate(&data, &mut out) { std::process::exit(2); }
+    io::stdout().write_all(&out).unwrap();
+}
+
+mod search {
+    mod next_layer {
+        #![dialect(Rattle)]
+
+        // The depth of a job is one greater than its deepest prerequisite.
+        // Saturation makes the step total even outside the supported graph size.
+        #[total]
+        pub fn advance(current: u32, parent: u32) -> u32
+            ensures { parent ≡ 4294967295 → result ≡ 4294967295 }
+            ensures { parent < current → result ≡ current }
+            ensures { parent < 4294967295 → ¬ (parent < current) → result ≡ parent + 1 }
+        {
+            if parent < current { current }
+            else if parent < 4294967295 { parent + 1 }
+            else { 4294967295 }
+        }
+    }
+
+    // One row per job: count followed by the identifiers of its prerequisites.
+    // Use reverse edges to visit each dependency once after initialization.
+    pub fn layers(meta: &[u32], rows: &[u32], out: &mut Vec<u8>) -> bool {
+        if meta.len() != 1 || meta[0] > 100000 { return false; }
+        let n = meta[0] as usize;
+        if rows.len() < n || rows.len() > n + 1000000 { return false; }
+        let mut children: Vec<Vec<usize>> = Vec::with_capacity(n);
+        for _ in 0..n { children.push(Vec::new()); }
+        let mut remaining = vec![0usize; n];
+        let mut depth = vec![0u32; n];
+        let mut ready = Vec::new();
+        let mut at = 0usize;
+        for job in 0..n {
+            if at == rows.len() { return false; }
+            let count = rows[at] as usize;
+            at += 1;
+            if count > rows.len() - at { return false; }
+            for &id in &rows[at..at+count] {
+                let parent = id as usize;
+                if parent >= n { return false; }
+                if parent != job {
+                    children[parent].push(job);
+                    remaining[job] += 1;
+                }
+            }
+            at += count;
+            if remaining[job] == 0 { ready.push(job); }
+        }
+        if at != rows.len() { return false; }
+        let mut index = 0usize;
+        while index < ready.len() {
+            let parent = ready[index];
+            index += 1;
+            for &job in &children[parent] {
+                depth[job] = next_layer::advance(depth[job], depth[parent]);
+                remaining[job] -= 1;
+                if remaining[job] == 0 { ready.push(job); }
+            }
+        }
+        if index != n { return false; } // Unresolved cycle.
+        for d in depth { crate::emit(out, d); }
+        true
+    }
+}
+

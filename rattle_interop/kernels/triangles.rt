@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+
+fn emit(out: &mut Vec<u8>, word: u32) {
+    out.extend_from_slice(&word.to_le_bytes());
+}
+
+// Little-endian u32 stream. Each record starts with mode and two word
+// counts. Buffer output so a bad record cannot return a partial batch.
+fn evaluate(data: &[u32], out: &mut Vec<u8>) -> bool {
+    let mut pos = 0usize;
+    while pos < data.len() {
+        if data.len() - pos < 3 { return false; }
+        let op = data[pos];
+        let n = data[pos + 1] as usize;
+        let m = data[pos + 2] as usize;
+        pos += 3;
+        if n + m > data.len() - pos { return false; }
+        let a = &data[pos..pos + n];
+        let b = &data[pos + n..pos + n + m];
+        pos += n + m;
+        if op == 8 {
+            if m > 2000000 || !graph::run(a, b, out) { return false; }
+        } else { return false; }
+    }
+    true
+}
+
+fn main() {
+    let mut bytes = Vec::new();
+    io::stdin().take(16777217u64).read_to_end(&mut bytes).unwrap();
+    if bytes.len() > 16777216 || bytes.len() % 4 != 0 { std::process::exit(2); }
+    let mut data = Vec::with_capacity(bytes.len() / 4);
+    for x in bytes.chunks_exact(4) {
+        data.push(u32::from_le_bytes([x[0], x[1], x[2], x[3]]));
+    }
+    let mut out = Vec::new();
+    if !evaluate(&data, &mut out) { std::process::exit(2); }
+    io::stdout().write_all(&out).unwrap();
+}
+
+mod graph {
+    #![dialect(Rust)]
+
+    // Store each undirected edge once, from lower to higher node. For u<v<w
+    // the triangle is seen only when visiting u and intersecting with v.
+    // Repeated edges are collapsed and self-loops have no effect.
+    pub fn run(meta: &[u32], edges: &[u32], out: &mut Vec<u8>) -> bool {
+        if meta.len() != 1 || meta[0] > 65536 || edges.len() % 2 != 0 { return false; }
+        let n = meta[0] as usize;
+        let mut next: Vec<Vec<usize>> = Vec::with_capacity(n);
+        for _ in 0..n { next.push(Vec::new()); }
+        for pair in edges.chunks_exact(2) {
+            let u = pair[0] as usize;
+            let v = pair[1] as usize;
+            if u >= n || v >= n { return false; }
+            if u < v { next[u].push(v); }
+            if v < u { next[v].push(u); }
+        }
+        for row in &mut next {
+            row.sort_unstable();
+            row.dedup();
+        }
+        let mut count = vec![0u32; n];
+        // The tag u + 1 avoids clearing a length-n membership table per node.
+        let mut tags = vec![0usize; n];
+        for u in 0..n {
+            for &v in &next[u] { tags[v] = u + 1; }
+            for &v in &next[u] {
+                for &w in &next[v] {
+                    if tags[w] == u + 1 {
+                        count[u] += 1;
+                        count[v] += 1;
+                        count[w] += 1;
+                    }
+                }
+            }
+        }
+        for c in count { crate::emit(out, c); }
+        true
+    }
+}
+

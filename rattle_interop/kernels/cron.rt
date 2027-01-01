@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+
+// Little-endian u32 stream. Each record starts with mode and two word
+// counts. Buffer output so a bad record cannot return a partial batch.
+fn evaluate(data: &[u32], out: &mut Vec<u8>) -> bool {
+    let mut pos = 0usize;
+    while pos < data.len() {
+        if data.len() - pos < 3 { return false; }
+        let op = data[pos];
+        let n = data[pos + 1] as usize;
+        let m = data[pos + 2] as usize;
+        pos += 3;
+        if n + m > data.len() - pos { return false; }
+        let a = &data[pos..pos + n];
+        let b = &data[pos + n..pos + n + m];
+        pos += n + m;
+        if op == 21 {
+            if !kernel::run(a, b, out) { return false; }
+        } else { return false; }
+    }
+    true
+}
+
+fn main() {
+    let mut bytes = Vec::new();
+    io::stdin().take(16777217u64).read_to_end(&mut bytes).unwrap();
+    if bytes.len() > 16777216 || bytes.len() % 4 != 0 { std::process::exit(2); }
+    let mut data = Vec::with_capacity(bytes.len() / 4);
+    for x in bytes.chunks_exact(4) {
+        data.push(u32::from_le_bytes([x[0], x[1], x[2], x[3]]));
+    }
+    let mut out = Vec::new();
+    if !evaluate(&data, &mut out) { std::process::exit(2); }
+    io::stdout().write_all(&out).unwrap();
+}
+
+mod kernel {
+    #![dialect(Rust)]
+
+    mod day {
+        #![dialect(Rattle)]
+
+        // Two restricted day fields are alternatives. A wildcard in either
+        // day field (including a step) requires both to match.
+        #[total]
+        pub fn matches(alternatives: bool, dom: bool, dow: bool) -> bool
+            ensures { alternatives ≡ true → dom ≡ true → result ≡ true }
+            ensures { alternatives ≡ true → dom ≡ false → result ≡ dow }
+            ensures { alternatives ≡ false → dom ≡ true → result ≡ dow }
+            ensures { alternatives ≡ false → dom ≡ false → result ≡ false }
+        {
+            if alternatives {
+                if dom { true } else { dow }
+            } else if dom { dow } else { false }
+        }
+    }
+
+    // Lower and upper values for minute, hour, day of month, month, weekday.
+    const LOW: [u32; 5] = [0, 0, 1, 1, 0];
+    const HIGH: [u32; 5] = [59, 23, 31, 12, 6];
+
+    fn number(s: &[u8]) -> Option<u32> {
+        if s.is_empty() || s.len() > 2 { return None; }
+        let mut v = 0;
+        for &ch in s {
+            if !ch.is_ascii_digit() { return None; }
+            v = 10 * v + (ch - b'0') as u32;
+        }
+        Some(v)
+    }
+
+    fn field(s: &[u8], lo: u32, hi: u32) -> Option<u64> {
+        let mut mask = 0u64;
+        for entry in s.split(|&c| c == b',') {
+            let mut parts = entry.split(|&c| c == b'/');
+            let base = parts.next()?;
+            let step_arg = parts.next();
+            let step = match step_arg {
+                Some(arg) => number(arg)?,
+                None => 1,
+            };
+            if step == 0 || parts.next().is_some() { return None; }
+            let (first, last) = if base == b"*" {
+                if entry.len() != s.len() { return None; }
+                (lo, hi)
+            } else if let Some(pos) = base.iter().position(|&c| c == b'-') {
+                (number(&base[..pos])?, number(&base[pos + 1..])?)
+            } else {
+                if step_arg.is_some() { return None; }
+                let value = number(base)?;
+                (value, value)
+            };
+            if first < lo || first > last || last > hi { return None; }
+            let mut i = first;
+            while i <= last {
+                mask |= 1u64 << i;
+                i += step;
+            }
+        }
+        Some(mask)
+    }
+
+    struct Rule {
+        masks: [u64; 5],
+        alternatives: bool,
+    }
+
+    fn parse(words: &[u32]) -> Option<Rule> {
+        let mut bytes = Vec::with_capacity(words.len());
+        for &word in words {
+            if word > 127 { return None; }
+            bytes.push(word as u8);
+        }
+        let mut fields = bytes.split(|&c| c == b' ');
+        let mut rule = Rule { masks: [0; 5], alternatives: true };
+        for i in 0..5 {
+            let s = fields.next()?;
+            rule.masks[i] = field(s, LOW[i], HIGH[i])?;
+            if (i == 2 || i == 4) && s.contains(&b'*') { rule.alternatives = false; }
+        }
+        if fields.next().is_some() { return None; }
+        Some(rule)
+    }
+
+    // A is a table of length-prefixed schedules. B stores the table ID and
+    // five local wall-clock fields for each request, in original input order.
+    pub fn run(a: &[u32], b: &[u32], out: &mut Vec<u8>) -> bool {
+        if b.len() % 6 != 0 || b.len() > 3000000 { return false; }
+        let mut rules = Vec::new();
+        let mut p = 0;
+        while p < a.len() {
+            let n = a[p] as usize;
+            p += 1;
+            if rules.len() >= 65536 || n > 128 || n > a.len() - p { return false; }
+            match parse(&a[p..p+n]) {
+                Some(rule) => rules.push(rule),
+                None => return false,
+            }
+            p += n;
+        }
+        for row in b.chunks_exact(6) {
+            let id = row[0] as usize;
+            if id >= rules.len() { return false; }
+            let rule = &rules[id];
+            let mut ok = [false; 5];
+            for i in 0..5 {
+                let value = row[i + 1];
+                if value < LOW[i] || value > HIGH[i] { return false; }
+                ok[i] = (rule.masks[i] & (1u64 << value)) != 0;
+            }
+            let valid_day = day::matches(rule.alternatives, ok[2], ok[4]);
+            out.push((ok[0] && ok[1] && ok[3] && valid_day) as u8);
+        }
+        true
+    }
+}
+

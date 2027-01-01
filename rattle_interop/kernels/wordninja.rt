@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+
+mod backtrack {
+    #![dialect(Rattle)]
+
+    #[total]
+    pub fn prior(end: u32, width: u32) -> u32
+        ensures { width ≤ end → result ≡ end - width }
+        ensures { end < width → result ≡ 0 }
+    {
+        if width > end { 0 } else { end - width }
+    }
+}
+
+fn invalid() -> ! { std::process::exit(2) }
+
+fn number(data: &[u8], offset: usize) -> usize {
+    u32::from_le_bytes(data[offset..offset+4].try_into().unwrap()) as usize
+}
+
+fn main() {
+    let mut data = Vec::new();
+    io::stdin().take(17500005).read_to_end(&mut data).unwrap();
+    if data.len() < 21 { invalid(); }
+    let count = number(&data, 0);
+    if !(1..=1000000).contains(&count) || data.len() <= 4+17*count { invalid(); }
+    let (nodes, text) = data[4..].split_at(count*17);
+    if text.len() > 500000 || !text.iter().all(u8::is_ascii_lowercase) { invalid(); }
+    let mut expected = 1usize;
+    for (i, node) in nodes.chunks_exact(17).enumerate() {
+        let lo = number(node,0);
+        let hi = number(node,4);
+        if lo != expected || lo <= i || lo > hi || hi > count || hi-lo > 26 { invalid(); }
+        expected = hi;
+    }
+    if expected != count { invalid(); }
+    let mut price = vec![f64::INFINITY; text.len()+1];
+    let mut take = vec![1u8; text.len()+1];
+    price[0] = 0.0;
+    for end in 1..=text.len() {
+        let mut node = 0usize;
+        for width in 1..=end.min(128) {
+            let start = end - width;
+            let lo = number(nodes, node*17);
+            let hi = number(nodes, node*17+4);
+            let Some(next) = (lo..hi).find(|i| nodes[17*i+16] == text[start]) else { break; };
+            node = next;
+            let pos = node*17 + 8;
+            let cost = f64::from_le_bytes(nodes[pos..pos+8].try_into().unwrap());
+            let trial = price[start] + cost;
+            if trial < price[end] {
+                price[end] = trial;
+                take[end] = width as u8;
+            }
+        }
+    }
+    let mut answer = Vec::new();
+    let mut end = text.len();
+    while end > 0 {
+        let k = take[end];
+        answer.push(k);
+        end = backtrack::prior(end as u32, k as u32) as usize;
+    }
+    answer.reverse();
+    io::stdout().write_all(&answer).unwrap();
+}

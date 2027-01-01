@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+
+mod choices {
+    #![dialect(Rattle)]
+
+    #[total]
+    pub fn take(skip: u64, include: u64) -> bool
+        ensures { include ≤ skip → result ≡ false }
+        ensures { skip < include → result ≡ true }
+    {
+        include > skip
+    }
+}
+
+fn invalid() -> ! { std::process::exit(2) }
+
+fn main() {
+    let mut bytes = Vec::new();
+    io::stdin().take(32773).read_to_end(&mut bytes).unwrap();
+    if bytes.len() < 4 || bytes.len()%8 != 4 { invalid(); }
+    let v: Vec<u32> = bytes.chunks_exact(4).map(|b|
+        u32::from_le_bytes(b.try_into().unwrap())).collect();
+    let n = v.len()/2;
+    let cap = v[0] as usize;
+    if cap > 1000000 || n > 4096 || n*(cap+1) > 32000000 { invalid(); }
+    let (sizes, values) = v[1..].split_at(n);
+    let mut best = vec![0u64; cap+1];
+    let mut take = vec![false; n*(cap+1)];
+    for i in (0..n).rev() {
+        let w = sizes[i] as usize;
+        if w == 0 { invalid(); }
+        for j in (w..=cap).rev() {
+            let next = best[j-w] + values[i] as u64;
+            if choices::take(best[j], next) {
+                best[j] = next;
+                take[i*(cap+1)+j] = true;
+            }
+        }
+    }
+    let mut reply = best[cap].to_le_bytes().to_vec();
+    let mut left = cap;
+    for i in 0..n {
+        if take[i*(cap+1)+left] {
+            left -= sizes[i] as usize;
+            reply.extend_from_slice(&(i as u32).to_le_bytes());
+        }
+    }
+    io::stdout().write_all(&reply).unwrap();
+}

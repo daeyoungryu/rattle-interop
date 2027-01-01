@@ -1,0 +1,11 @@
+{
+  "name": "@daeyoungryu/rattle-interop",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Synchronous local calls to Rattle or Rust, with optional Node-API text scoring",
+  "main": "bindings/node/index.cjs",
+  "types": "bindings/node/index.d.ts",
+  "engines": {"node": ">=18"},
+  "scripts": {"test": "node tests/check.cjs"}
+}

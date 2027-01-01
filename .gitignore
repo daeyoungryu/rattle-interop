@@ -1,0 +1,15 @@
+/build/
+/dist/
+**/target/
+**/__pycache__/
+.venv/
+*.egg-info/
+*.class
+*.so
+*.dylib
+*.node
+*.pyc
+node_modules/
+*.dll
+.cache/
+.ruff_cache/

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rattle-interop"
+version = "0.1.0"
+description = "Local Rattle and Rust workers with a Python API and JSON Lines interface"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+dependencies = []
+
+[project.optional-dependencies]
+arrays = ["numpy>=1.23"]
+
+[project.scripts]
+rattle-interop = "rattle_interop.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/daeyoungryu/rattle-interop"
+
+[tool.setuptools]
+packages = ["rattle_interop"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+rattle_interop = ["catalog.json", "examples.json", "kernels/*.rt", "adapters/*.py"]

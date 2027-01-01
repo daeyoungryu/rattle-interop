@@ -1,0 +1,20 @@
+[package]
+name = "rattle-interop"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+description = "Portable distance, tile and checksum routines, C ABI and optional local Rattle workers"
+license = "MIT"
+repository = "https://github.com/daeyoungryu/rattle-interop"
+publish = false
+
+[lib]
+crate-type = ["rlib","cdylib","staticlib"]
+
+[features]
+rattle = []
+
+[profile.release]
+overflow-checks = true
+panic = "unwind"
+codegen-units = 1

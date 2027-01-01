@@ -8,9 +8,10 @@
       "cells_to_addresses"
     ],
     "dependencies": [],
-    "source_sha256": "c97cc2982a1a4c7f61914e351e62df8dcc63f82efb6a3c00a7eb837428739b3d",
+    "source_sha256": "5da3672603d01a4eeb1686282403ffbeb92ee60aa32645730c2f02dc6f19fe69",
     "adapter_sha256": "f0b1938199bc231990e71101b739ab917d0d6a0a9721e511c9713332dbbfd5bb",
-    "local_ensures": 0
+    "local_ensures": 8,
+    "upstream_source_sha256": "c97cc2982a1a4c7f61914e351e62df8dcc63f82efb6a3c00a7eb837428739b3d"
   },
   "bm25": {
     "commit": "3c3b7dbdd2bba9e95dfc90d39cb3aa4e920e2312",
@@ -20,9 +21,10 @@
       "scores"
     ],
     "dependencies": [],
-    "source_sha256": "abf0fc463510095c19ed1531b04831b72ee5769b4b592fe57406db5985b750c7",
+    "source_sha256": "cce39e94977110aa1455ea62d5844d517a97aad6cba1e177df4a2b358e12285a",
     "adapter_sha256": "d462e6b016ad4c2952a04a86837011f73ec3b70080ddc51c47ede99f98ba89fc",
-    "local_ensures": 0
+    "local_ensures": 3,
+    "upstream_source_sha256": "abf0fc463510095c19ed1531b04831b72ee5769b4b592fe57406db5985b750c7"
   },
   "chrf": {
     "commit": "bb635f1ac63157a3d4e12bdf0d98fc62aaf2b1c7",
@@ -129,9 +131,10 @@
       "great_circle_km"
     ],
     "dependencies": [],
-    "source_sha256": "1a14f70bcfcd75ba17007dc8d0e5838bbd2a7b99fd8f2d656a929f56ecda1dc9",
+    "source_sha256": "def413186f404693bd03e9087eaa71f9d022eb1b3f0a3ebfc7abea33b06c27b8",
     "adapter_sha256": "9698c70eb9142dfc117f10d74ada36f959ad4cb8dc5fb48fab849949c78be3bc",
-    "local_ensures": 0
+    "local_ensures": 5,
+    "upstream_source_sha256": "1a14f70bcfcd75ba17007dc8d0e5838bbd2a7b99fd8f2d656a929f56ecda1dc9"
   },
   "intervals": {
     "commit": "3bfcbc71b106676e3de7edda9c229f9355e81089",
@@ -153,9 +156,10 @@
       "parse_dates"
     ],
     "dependencies": [],
-    "source_sha256": "6eb494a29f26b711329df0efa0cb124625306b3778c7ac5530d27b2ebf5f7200",
+    "source_sha256": "3f3e03c213937123f4bc788a46f1bfd28d44fed7774faad23ccdba8438ae09b0",
     "adapter_sha256": "e3c4a97fe40a5e47291745cae828bfbdc76128c8e64e42d412fc4e5bcab1f32e",
-    "local_ensures": 0
+    "local_ensures": 18,
+    "upstream_source_sha256": "6eb494a29f26b711329df0efa0cb124625306b3778c7ac5530d27b2ebf5f7200"
   },
   "julian": {
     "commit": "d18b13c028f52f535f92307cc2e46d2f6c95f761",
@@ -388,9 +392,10 @@
       "sort_releases"
     ],
     "dependencies": [],
-    "source_sha256": "287346a2ef809d853962f16a083abe07448a27e16b3d3e1a11584d77e866a0a3",
+    "source_sha256": "2b9375f6936afdf8659ccc7402a7eb875931133359a6b196a42f6addb83f0789",
     "adapter_sha256": "55e73cfddc5d167ae243983be14a69613a97c1a530182386ddbb10e95be7f8eb",
-    "local_ensures": 0
+    "local_ensures": 4,
+    "upstream_source_sha256": "287346a2ef809d853962f16a083abe07448a27e16b3d3e1a11584d77e866a0a3"
   },
   "treeedit": {
     "commit": "00196547869b79276391b2178bfe6ed281810a35",
@@ -412,9 +417,10 @@
       "triangle_counts"
     ],
     "dependencies": [],
-    "source_sha256": "6e7bcc0c662677354f0e7a65630477a7794c686856619ecfd944b82a255c3493",
+    "source_sha256": "8b9a0244f4c79c6bbe97e6791ffffabb0f9289805a5e30814a51e9984e6ab0fd",
     "adapter_sha256": "56fb0e2c548ca089e06ca73652ee168f823e18416c1d4b7487acd95808ee78f3",
-    "local_ensures": 0
+    "local_ensures": 3,
+    "upstream_source_sha256": "6e7bcc0c662677354f0e7a65630477a7794c686856619ecfd944b82a255c3493"
   },
   "tripy": {
     "commit": "c0dcc348519a8e62724136c9a73f204a0fb38b14",

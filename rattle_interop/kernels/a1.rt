@@ -2,6 +2,33 @@
 #![dialect(Rust)]
 use std::io::{self, Read, Write};
 
+mod checked {
+    #![dialect(Rattle)]
+
+    // A non-letter maps to zero. A valid letter contributes 1..26.
+    #[total]
+    pub fn column_digit(upper: u32) -> u32
+        ensures { upper < 65 → result ≡ 0 }
+        ensures { 65 ≤ upper → upper ≤ 90 → result ≡ upper - 64 }
+        ensures { 90 < upper → result ≡ 0 }
+        ensures { result ≤ 26 }
+    {
+        if upper < 65 { 0 } else if upper > 90 { 0 } else { upper - 64 }
+    }
+
+    // The caller has decoded the ASCII digit and checked the leading zero.
+    #[total]
+    pub fn row_step(row: u32, digit: u32) -> u32
+        ensures { row ≤ 1048576 → digit ≤ 9 → result ≡ row * 10 + digit }
+        ensures { result ≤ 10485769 }
+        ensures { 1048576 < row → result ≡ 0 }
+        ensures { 9 < digit → result ≡ 0 }
+    {
+        if row > 1048576 { 0 } else if digit > 9 { 0 } else { row * 10 + digit }
+    }
+}
+
+
 fn emit(out: &mut Vec<u8>, word: u32) {
     out.extend_from_slice(&word.to_le_bytes());
 }
@@ -67,13 +94,13 @@ mod cells {
                     row = 0;
                 } else if byte >= 48 && byte <= 57 {
                     if col == 0 || (row == 0 && byte == 48) { return false; }
-                    row = row * 10 + (byte - 48) as u32;
+                    row = crate::checked::row_step(row, (byte - 48) as u32);
                     if row > 1048576 { return false; }
                 } else {
                     // Fold ASCII lowercase into uppercase, then decode bijective base 26.
-                    let upper = byte & 223;
-                    if row != 0 || upper < 65 || upper > 90 { return false; }
-                    col = col * 26 + (upper - 64) as u32;
+                    let digit = crate::checked::column_digit((byte & 223) as u32);
+                    if row != 0 || digit == 0 { return false; }
+                    col = col * 26 + digit;
                     if col > 16384 { return false; }
                 }
             }

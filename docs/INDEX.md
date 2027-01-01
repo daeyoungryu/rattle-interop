@@ -1,6 +1,6 @@
 # Method index
 
-The first method in each row is the default. Select a method explicitly when an API has more than one operation. Each package name links to the exact public source revision. See [example requests and results](../rattle_interop/examples.json) and [file hashes](../rattle_interop/catalog.json).
+The first method in each row is the default. Select a method explicitly when an API has more than one operation. Package links identify the standalone revision used as a base. [Six local workers add checked helpers](ASSURANCE.md). See [example requests and results](../rattle_interop/examples.json) and [file hashes](../rattle_interop/catalog.json).
 
 | Package | Methods | Special support | Purpose |
 |---|---|---|---|

@@ -2,6 +2,24 @@
 #![dialect(Rust)]
 use std::io::{self, Read, Write};
 
+mod checked {
+    #![dialect(Rattle)]
+
+    // Latitude and longitude alternate in the two-point wire format.
+    #[total]
+    pub fn degree_limit(slot: u32) -> u32
+        ensures { slot ≡ 0 → result ≡ 90 }
+        ensures { slot ≡ 1 → result ≡ 180 }
+        ensures { slot ≡ 2 → result ≡ 90 }
+        ensures { slot ≡ 3 → result ≡ 180 }
+        ensures { 3 < slot → result ≡ 0 }
+    {
+        if slot == 0 { 90 } else if slot == 1 { 180 }
+        else if slot == 2 { 90 } else if slot == 3 { 180 } else { 0 }
+    }
+}
+
+
 // Little-endian u32 stream. Each record starts with mode and two word
 // counts. Buffer output so a bad record cannot return a partial batch.
 fn evaluate(data: &[u32], out: &mut Vec<u8>) -> bool {
@@ -43,7 +61,7 @@ mod batch {
             let mut p = [0.0f64; 4];
             for i in 0..4 {
                 let x = f64::from_bits(pair[2*i] as u64 | ((pair[2*i+1] as u64) << 32));
-                let bound = if i % 2 == 0 { 90.0 } else { 180.0 };
+                let bound = crate::checked::degree_limit(i as u32) as f64;
                 if !x.is_finite() || x.abs() > bound { return false; }
                 p[i] = x * (3.141592653589793 / 180.0);
             }

@@ -2,7 +2,7 @@
 
 [한국어 안내](README-KR.md) · [37 packages and 42 methods](docs/INDEX.md) · [Example inputs and outputs](rattle_interop/examples.json) · [Verification coverage](docs/ASSURANCE.md) · [MIT](LICENSE)
 
-Compute edit distances, merge intervals or downsample a time series locally. Build only the operations you need. This repository pins a source snapshot from each independent package in the [Rattle sequence metrics collection](https://github.com/daeyoungryu/rattle-seqmetrics). Each entry implements a defined subset of an algorithm or upstream API. Check the linked package for semantics, limits and proof scope before adopting it.
+Compute edit distances, merge intervals or downsample a time series locally. Build only the operations you need. This repository tracks a pinned base revision for each independent package in the [Rattle sequence metrics collection](https://github.com/daeyoungryu/rattle-seqmetrics). Each entry implements a defined subset of an algorithm or upstream API. Check the linked package for semantics, limits and proof scope before adopting it.
 
 ## Try it with Rust
 
@@ -27,6 +27,8 @@ assert client("edit", backend="rust").edit_distance_batch(pairs) == [3, 1]
 ~~~
 
 Install from a checkout as above or directly with `python -m pip install 'git+https://github.com/daeyoungryu/rattle-interop.git'`. Pin the Git revision in production. For the full catalog, install the optional NumPy dependency with `python -m pip install '.[arrays]'` in the checkout. Only lttb and pymannkendall require it.
+
+Six workers add [local proof obligations](docs/ASSURANCE.md) to the pinned bases. For a second measurement including the dispatcher, see [choosing an engine](docs/ROUTING.md).
 
 ## Build with Rattle
 
@@ -89,6 +91,10 @@ node tests/check.cjs
 The text bridge accepts up to 8192 units per input. Bytes, UTF-16 units and Unicode code points can give different scores. For example, an emoji can take two UTF-16 units. Select the correct metric for your application. Native text distance defaults to Rust in Node. Pass 'rattle' as the third argument to use TC_RATTLE. The optional Kotlin example calls the JVM API.
 
 For the standalone libraries, see [knapsack](native/knapsack/README.md) or pick another entry in the index. Use the Cargo lock files for JNI and JSON dependencies. Keep all executable and library paths in trusted deployment configuration. Follow header contracts for pointers, ownership and buffer sizes. Run untrusted workloads in a separate resource-limited process.
+
+## Additional streaming kernel
+
+The [P² estimator](accelerators/psquare) matches the final value for a fresh psquare 1.1 stream in its supported domain. It is a separate checkout-only extension with Rust, Rattle, Python, C, C++ and Java examples. It is excluded from the 37-package catalog and its proof counts.
 
 ## Validate and choose a backend
 

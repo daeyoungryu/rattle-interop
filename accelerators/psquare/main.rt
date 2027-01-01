@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: MIT
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+
+mod checked {
+    #![dialect(Rattle)]
+
+    // The caller computes the signed error, gaps and interpolation.
+    // 1 is a move toward the higher rank and 2 toward the lower rank.
+    #[total]
+    pub fn movement(high: bool, low: bool, left: u32, right: u32) -> u32
+        ensures { high ≡ true → 1 < right → result ≡ 1 }
+        ensures { high ≡ true → right ≤ 1 → result ≡ 0 }
+        ensures { high ≡ false → low ≡ true → 1 < left → result ≡ 2 }
+        ensures { high ≡ false → low ≡ true → left ≤ 1 → result ≡ 0 }
+        ensures { high ≡ false → low ≡ false → result ≡ 0 }
+        ensures { result ≤ 2 }
+    {
+        if high {
+            if right > 1 { 1 } else { 0 }
+        } else if low {
+            if left > 1 { 2 } else { 0 }
+        } else { 0 }
+    }
+
+    // Each call changes the rank by at most one. Values beyond the worker
+    // domain are defined as well, so this helper is total.
+    #[total]
+    pub fn adjust(rank: u32, code: u32) -> u32
+        ensures { code ≡ 0 → result ≡ rank }
+        ensures { code ≡ 1 → rank ≤ 1000001 → result ≡ rank + 1 }
+        ensures { code ≡ 2 → 0 < rank → result ≡ rank - 1 }
+        ensures { code ≡ 2 → rank ≡ 0 → result ≡ 0 }
+        ensures { 2 < code → result ≡ rank }
+    {
+        if code == 1 {
+            if rank <= 1000001 { rank + 1 } else { rank }
+        } else if code == 2 {
+            if rank > 0 { rank - 1 } else { 0 }
+        } else { rank }
+    }
+}
+
+// Fresh stream using the update semantics of psquare 1.1. The fifth
+// observation both completes initialization and triggers the first update.
+// Accept finite observations with abs(x) <= 1e100. The range leaves headroom
+// for parabolic interpolation under the length bound.
+pub fn estimate_v11(values: &[f64], percentile: f64) -> Option<f64> {
+    if values.len() > 1000000 || !(0.0..=100.0).contains(&percentile) ||
+       values.iter().any(|x| !x.is_finite() || x.abs() > 1e100) {
+        return None;
+    }
+    if values.len() < 5 { return Some(values.get(2).copied().unwrap_or(f64::NAN)); }
+    let p = percentile / 100.0;
+    let mut heights = [0.0f64; 5];
+    heights.copy_from_slice(&values[..5]);
+    heights.sort_by(|a, b| a.total_cmp(b));
+    let mut rank = [1u32, 2, 3, 4, 5];
+    let mut target = [1.0, 1.0 + 2.0*p, 1.0 + 4.0*p, 3.0 + 2.0*p, 5.0];
+    let step = [0.0, 0.5*p, p, 0.5*(p+1.0), 1.0];
+    for &value in &values[4..] {
+        // The new observation belongs to the interval on the right at ties.
+        let first = if value < heights[1] { 1 } else if value < heights[2] { 2 }
+                    else if value < heights[3] { 3 } else { 4 };
+        if value < heights[0] { heights[0] = value; }
+        if value >= heights[4] { heights[4] = value; }
+        for r in &mut rank[first..] { *r += 1; }
+        for m in 1..4 {
+            target[m] += step[m];
+            let error = target[m] - rank[m] as f64;
+            let l = rank[m] - rank[m-1];
+            let r = rank[m+1] - rank[m];
+            let code = checked::movement(error >= 1.0, error <= -1.0, l, r);
+            if code == 0 { continue; }
+            let sign = if code == 1 { 1.0 } else { -1.0 };
+            let h = heights[m];
+            let above = heights[m+1] - h;
+            let below = h - heights[m-1];
+            let a = (l as f64 + sign) * above / r as f64;
+            let b = (r as f64 - sign) * below / l as f64;
+            let trial = h + (sign / (l+r) as f64) * (a+b);
+            heights[m] = if trial > heights[m-1] && trial < heights[m+1] {
+                trial
+            } else if code == 1 {
+                h + above / r as f64
+            } else {
+                h - below / l as f64
+            };
+            rank[m] = checked::adjust(rank[m], code);
+        }
+    }
+    Some(heights[2])
+}
+
+// Percentile followed by a stream of binary64 samples, all little-endian.
+fn main() {
+    let mut bytes = Vec::new();
+    if io::stdin().take(8000009).read_to_end(&mut bytes).is_err() ||
+       bytes.is_empty() || bytes.len() > 8000008 || bytes.len() % 8 != 0 {
+        std::process::exit(2);
+    }
+    let xs: Vec<f64> = bytes.chunks_exact(8).map(|chunk| {
+        let mut a = [0u8; 8];
+        a.copy_from_slice(chunk);
+        f64::from_le_bytes(a)
+    }).collect();
+    match estimate_v11(&xs[1..], xs[0]) {
+        Some(v) => if io::stdout().write_all(&v.to_le_bytes()).is_err() { std::process::exit(1); },
+        None => std::process::exit(2),
+    }
+}
